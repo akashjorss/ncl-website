@@ -9,7 +9,7 @@ slug: can-a-machine-rediscover-keplers-laws
 
 Le benchmark utilise des observations astronomiques historiques et des systèmes planétaires synthétiques dont les lois physiques sont modifiées. Il évalue séparément la prédiction de nouvelles observations, la découverte de lois transférables entre systèmes et l’apprentissage de règles locales réutilisables.
 
-Une expérience préliminaire sur des observations historiques de Mars montre les limites d’un bon ajustement aux données. Un modèle par processus gaussien obtient une erreur médiane de 0,72 minute d’arc à l’entraînement, contre environ 1174 sur les observations réservées au test. Un modèle fondé sur une ellipse képlérienne obtient respectivement 2,66 et 13,31 minutes d’arc.
+Une expérience préliminaire sur des observations historiques de Mars montre les limites d’un bon ajustement aux données. Un modèle par processus gaussien obtient une erreur médiane de 1,22 minute d’arc à l’entraînement, contre environ 829 sur les observations réservées au test. Un modèle fondé sur une ellipse képlérienne obtient respectivement 1,65 et 1,24 minute d’arc.
 
 La structure physique du modèle elliptique était fournie. Le résultat montre l’intérêt de cette structure, mais laisse ouverte la question de sa découverte. Le test suivant consiste à trouver une loi, puis à l’utiliser sur un système planétaire que le modèle n’a jamais rencontré.
 

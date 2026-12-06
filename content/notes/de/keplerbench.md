@@ -9,7 +9,7 @@ Kepler entwickelte aus Beobachtungen der Planetenbewegung Gesetze, die über die
 
 Der Benchmark nutzt historische astronomische Beobachtungen und synthetische Planetensysteme mit veränderten physikalischen Gesetzen. Er prüft getrennt, ob ein Modell neue Beobachtungen vorhersagen, auf andere Systeme übertragbare Gesetze finden oder wiederverwendbare lokale Regeln lernen kann.
 
-Ein Vorversuch mit historischen Marsbeobachtungen zeigt, warum eine gute Datenanpassung nur ein erster Schritt ist. Ein Gaußprozessmodell erreichte bei den Trainingsdaten einen medianen Fehler von 0,72 Bogenminuten, bei den zurückgehaltenen Testbeobachtungen jedoch rund 1174. Ein Modell mit einer Keplerschen Ellipse erreichte dagegen 2,66 beziehungsweise 13,31 Bogenminuten.
+Ein Vorversuch mit historischen Marsbeobachtungen zeigt, warum eine gute Datenanpassung nur ein erster Schritt ist. Ein Gaußprozessmodell erreichte bei den Trainingsdaten einen medianen Fehler von 1,22 Bogenminuten, bei den zurückgehaltenen Testbeobachtungen jedoch rund 829. Ein Modell mit einer Keplerschen Ellipse erreichte dagegen 1,65 beziehungsweise 1,24 Bogenminuten.
 
 Die physikalische Struktur des Ellipsenmodells war vorgegeben. Das Ergebnis zeigt ihren Nutzen, lässt aber offen, wie eine Maschine sie selbst finden könnte. Der schwierigere Test besteht darin, ein Gesetz zu entdecken und auf ein Planetensystem anzuwenden, das dem Modell noch unbekannt ist.
 
