@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KeplerBench: can an AI do what Kepler did, with what Tycho saw?</title>
+<meta name="description" content="KeplerBench is a benchmark for scientific discovery from astronomical observations. A learner gets raw directions on the sky, as Tycho Brahe recorded them, and must find a law as general as Kepler's. NeurIPS 2026 Sim2Science workshop.">
+<meta property="og:title" content="KeplerBench">
+<meta property="og:description" content="Can an AI do what Kepler did, with what Tycho saw? A benchmark for scientific discovery from astronomical observations.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://neuralcontinuitylabs.com/keplerbench/">
+<link rel="canonical" href="https://neuralcontinuitylabs.com/keplerbench/">
+<meta name="theme-color" content="#06080d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306080d'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='17' fill='none' stroke='%23e9e3d3' stroke-width='3'/%3E%3Ccircle cx='22' cy='32' r='5' fill='%23f2bf4f'/%3E%3Ccircle cx='54' cy='29' r='4.5' fill='%23e8643c'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#06080d; --bg2:#0b0f18; --card:#0f1420; --line:#1d2433; --line2:#2a3345;
+  --ink:#ece6d6; --ink2:#b9b4a7; --muted:#7f8796;
+  --mars:#e8643c; --earth:#5b9cff; --sun:#f2bf4f; --law:#3fcf9a; --flex:#ff7aa2; --ctl:#8f97a6; --ref:#f2bf4f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --w:1120px;
+}
+*{box-sizing:border-box}
+.wrap>*,.grid2>*,.grid3>*,.blind>*{min-width:0}
+body{overflow-x:clip}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 22px}
+.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(6,8,13,.72);border-bottom:1px solid rgba(255,255,255,.05)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:54px}
+.brand{font-family:var(--serif);font-size:20px;text-decoration:none;letter-spacing:.01em}
+.nav .links{margin-left:auto;display:flex;gap:18px;font-size:14px;color:var(--ink2)}
+.nav .links a{text-decoration:none}
+.nav .links a:hover{color:var(--ink)}
+@media (max-width:640px){.nav .links .opt{display:none}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:28px;align-items:center;min-height:min(calc(100svh - 54px),880px);padding-top:28px;padding-bottom:28px}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--sun)}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(48px,7.4vw,92px);line-height:.98;margin:.18em 0 .22em;letter-spacing:-.015em}
+.question{font-family:var(--serif);font-size:clamp(23px,2.7vw,33px);line-height:1.22;margin:0 0 .7em;color:var(--ink)}
+.question em{font-style:italic;color:var(--sun)}
+.lede{color:var(--ink2);max-width:34em;margin:0 0 1.4em}
+.byline{color:var(--muted);font-size:14px;margin-bottom:1.4em}
+.byline b{color:var(--ink2);font-weight:600}
+.byline a{text-decoration:none;color:var(--ink2)}
+.byline a:hover{color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid var(--line2);text-decoration:none;font-size:15px;font-weight:600;background:rgba(255,255,255,.02);transition:background .2s,border-color .2s}
+.btn:hover{background:rgba(255,255,255,.07);border-color:#3c475d}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary:hover{background:#fff}
+.btn svg{width:17px;height:17px}
+.stage{position:relative;aspect-ratio:1/1;width:100%;max-height:calc(100svh - 110px);margin:0 auto}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.seg{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;background:rgba(15,20,32,.85);border:1px solid var(--line2);border-radius:999px;padding:4px;gap:2px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.seg button{all:unset;cursor:pointer;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;color:var(--ink2);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stage .year{position:absolute;right:8px;top:4px;font:500 15px var(--mono);color:var(--ink2)}
+.stage .legend{position:absolute;left:6px;top:4px;font-size:12.5px;color:var(--ink2);line-height:1.7}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.hero .cap{font-size:13px;color:var(--muted);margin:10px auto 0;max-width:560px;text-align:center}
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr;min-height:0;gap:8px;padding-top:26px}
+  .stage{max-height:none;max-width:560px}
+  .stage .legend{display:none}
+  .mlegend{display:block !important}
+}
+
+/* sections */
+section.s{padding:92px 0;border-bottom:1px solid var(--line)}
+section,header{scroll-margin-top:54px}
+section.s.alt{background:var(--bg2)}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.kicker b{color:var(--sun);font-weight:600;margin-right:8px}
+h2{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4.4vw,52px);line-height:1.06;letter-spacing:-.01em;margin:0 0 .45em;max-width:20em}
+h3{font-size:18px;margin:0 0 .5em}
+p{margin:0 0 1em}
+.prose{max-width:40em;color:var(--ink2)}
+.prose b,.prose strong{color:var(--ink);font-weight:600}
+.big{font-family:var(--serif);font-size:clamp(24px,3vw,36px);line-height:1.25;max-width:26em;margin:0 0 1.1em}
+.big span{color:var(--sun)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px}
+.card ul{list-style:none;padding:0;margin:0}
+.card li{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:baseline}
+.card li:first-child{border-top:0}
+.card li small{display:block;color:var(--muted);font-size:13.5px}
+.mark{flex:none;width:20px;text-align:center;font-weight:700}
+.given .mark{color:var(--law)} .withheld .mark{color:var(--flex)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:10px}
+.given .tag{background:rgba(63,207,154,.12);color:var(--law)}
+.withheld .tag{background:rgba(255,122,162,.12);color:var(--flex)}
+
+.figure{margin:34px 0 0}
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.figcap{font-size:14.5px;color:var(--muted);margin-top:14px;max-width:46em}
+.figcap b{color:var(--ink2)}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--ink2);margin:0 0 10px}
+.keys i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:7px}
+.keys i.dash{border-top-style:dashed}
+.keys i.pt{width:9px;height:9px;border:0;border-radius:50%;margin-right:7px}
+.callout{border-left:3px solid var(--sun);padding:4px 0 4px 16px;color:var(--ink2);margin:26px 0 0;max-width:44em;font-size:15.5px}
+.callout b{color:var(--ink)}
+
+.stat{display:flex;flex-wrap:wrap;gap:16px;margin:30px 0 6px}
+.stat div{flex:1 1 190px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat strong{display:block;font-family:var(--serif);font-weight:500;font-size:38px;line-height:1.05}
+.stat span{display:block;margin-top:6px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.stat .g strong{color:var(--law)} .stat .r strong{color:var(--flex)}
+
+details{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+summary{cursor:pointer;padding:14px 18px;font-weight:600;font-size:15px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-block;width:18px;color:var(--muted)}
+details[open] summary::before{content:"\2212"}
+.tablewrap{overflow-x:auto;padding:0 6px 10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);white-space:nowrap}
+thead th{border-top:0;color:var(--muted);font-weight:600;font-size:13px}
+td.n{text-align:right} th.n{text-align:right}
+td .ci{color:var(--muted);font-size:12.5px;margin-left:6px}
+.tablenote{font-size:13.5px;color:var(--muted);padding:6px 18px 16px;max-width:60em}
+
+.map td,.map th{white-space:normal;vertical-align:top}
+.map tbody th{font-weight:700;width:18%}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.run{background:rgba(63,207,154,.14);color:var(--law)}
+.plan{background:rgba(255,255,255,.06);color:var(--ink2)}
+.na{color:var(--muted)}
+.note{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+
+@media (max-width:600px){
+  .map thead{display:none}
+  .map,.map tbody,.map tr,.map th,.map td{display:block;width:auto !important}
+  .map tr{padding:10px 8px 6px;border-top:1px solid var(--line)}
+  .map tr:first-child{border-top:0}
+  .map tbody th{border:0;padding:4px 4px 8px;font-size:16px}
+  .map td{border:0;padding:5px 4px;display:grid;grid-template-columns:44% 1fr;align-items:start;gap:8px}
+  .map td::before{content:attr(data-label);color:var(--muted);font-size:13px}
+  .map td .note{grid-column:2}
+}
+.worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.worlds figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 14px;text-align:center}
+.worlds svg{width:100%;height:auto;display:block}
+.worlds figcaption{font-size:14px;color:var(--ink2);margin-top:6px}
+.worlds figcaption b{font-family:var(--mono);color:var(--ink);font-weight:500}
+@media (max-width:560px){.worlds{grid-template-columns:1fr 1fr 1fr;gap:8px}.worlds figure{padding:6px 4px 8px}.worlds figcaption{font-size:12px}}
+
+.blind{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+@media (max-width:820px){.blind{grid-template-columns:1fr}}
+.blind .card h3{display:flex;justify-content:space-between;align-items:center}
+.strip{display:flex;gap:4px;align-items:flex-end;height:74px;margin:12px 0 6px}
+.strip span{flex:1;background:var(--earth);border-radius:3px 3px 0 0;transition:height .9s cubic-bezier(.6,0,.2,1)}
+.blind .card:nth-child(2) .strip span{background:var(--flex)}
+.axisnote{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between}
+
+pre{margin:0;background:#0a0d14;border:1px solid var(--line);border-radius:14px;padding:18px 20px;overflow-x:auto;font:13.5px/1.65 var(--mono);color:#d8d3c4}
+pre .c{color:#6f7787}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+.copy{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2);border:1px solid var(--line2);padding:5px 12px;border-radius:999px}
+.copy:hover{color:var(--ink);border-color:#3c475d}
+
+.final{text-align:center;padding:110px 0}
+.final h2{margin:0 auto .4em}
+.final .prose{margin:0 auto 1.6em}
+.final .btns{justify-content:center}
+footer{padding:36px 0 48px;color:var(--muted);font-size:13.5px}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr;gap:28px}
+@media (max-width:720px){footer .wrap{grid-template-columns:1fr}}
+footer p{margin:0 0 .6em}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+.still .reveal{opacity:1;transform:none;transition:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+.svgtext{font-family:var(--sans);fill:var(--ink2)}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#top">KeplerBench</a>
+  <div class="links">
+    <a href="#test" class="opt">The test</a>
+    <a href="#results">Results</a>
+    <a href="#use" class="opt">Use it</a>
+    <a href="#cite" class="opt">Cite</a>
+    <a href="https://github.com/Neural-Continuity-Labs/keplerbench">GitHub</a>
+  </div>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">NeurIPS 2026 &middot; Sim2Science workshop</div>
+      <h1>KeplerBench</h1>
+      <p class="question">Can an AI do what Kepler did, <em>with what Tycho saw?</em></p>
+      <p class="lede">A benchmark for scientific discovery from astronomical observations. The learner gets raw directions on the sky, the way Tycho Brahe recorded Mars, and has to find a law as general as Kepler's, without being told the variables in which the law is simple.</p>
+      <div class="byline"><b>Akash Malhotra</b> &middot; __AFFILIATION__</div>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/Neural-Continuity-Labs/keplerbench"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code and data</a>
+        <a class="btn" href="https://openreview.net/forum?id=RdErwlc7jJ">Paper</a>
+        <a class="btn" href="#cite">Cite</a>
+      </div>
+    </div>
+    <div>
+    <div class="stage" id="stage">
+      <canvas id="sky" aria-label="Animation of Mars's path from 1580 to 1601, seen from the Earth and from the Sun"></canvas>
+      <div class="legend"><span class="dot" style="background:var(--mars)"></span>Mars<br><span class="dot" style="background:var(--earth)"></span>Earth<br><span class="dot" style="background:var(--sun)"></span>Sun<br><span class="dot" style="background:#fff;width:6px;height:6px;margin:0 9px 0 2px"></span>Tycho observed</div>
+      <div class="year" id="year">1580</div>
+      <div class="seg" role="group" aria-label="Viewpoint">
+        <button id="vEarth" aria-pressed="true">Seen from Earth</button>
+        <button id="vSun" aria-pressed="false">Seen from the Sun</button>
+      </div>
+    </div>
+    <p class="cap"><span class="mlegend" style="display:none;margin-bottom:4px"><span class="dot" style="background:var(--mars)"></span>Mars &nbsp; <span class="dot" style="background:var(--earth)"></span>Earth &nbsp; <span class="dot" style="background:var(--sun)"></span>Sun</span>Mars, 1580 to 1601, computed from modern orbits. White dots: the <span data-k="dates"></span> dates on which Tycho recorded Mars. Seen from Earth, Kepler said, the path looks "more like the shape of pretzels". Tap the sky to switch viewpoint.</p>
+    </div>
+  </div>
+</header>
+
+<section class="s" id="test"><div class="wrap">
+  <div class="kicker reveal"><b>01</b>The test</div>
+  <p class="big reveal">Fitting Tycho's observations of Mars is easy. <span>Finding Kepler's law in them is the test.</span></p>
+  <div class="prose reveal">
+    <p>Kepler replaced two thousand years of circular astronomy with an ellipse and the Sun at one focus, and added the equal-area law and the relation between orbital period and orbital scale. Those results gave Newton what the inverse-square law follows from. He worked from Tycho Brahe's sparse naked-eye records of where the planets appeared in the sky.</p>
+    <p>General relativity has been proposed as the test of whether an AI can take a conceptual leap of the highest order. <b>KeplerBench argues for an earlier and simpler test that current systems have not passed.</b> The learner receives what an observer on a moving Earth records, and nothing that would already do part of the discovery. The intermediate representation is left open: heliocentric coordinates, an equivalent coordinate system or an opaque neural state are judged only by the generality and the dynamics they support.</p>
+  </div>
+  <div class="grid2 reveal" style="margin-top:28px">
+    <div class="card given"><span class="tag">Given</span>
+      <ul>
+        <li><span class="mark">&#10003;</span><div>Time of each observation</div></li>
+        <li><span class="mark">&#10003;</span><div>Apparent direction of the planet<small>for Tycho's Mars record, the declination</small></div></li>
+        <li><span class="mark">&#10003;</span><div>Apparent direction of the Sun or a reference star<small>synthetic worlds</small></div></li>
+        <li><span class="mark">&#10003;</span><div>Instrument and error estimate</div></li>
+      </ul>
+    </div>
+    <div class="card withheld"><span class="tag">Withheld</span>
+      <ul>
+        <li><span class="mark">&#215;</span><div>Heliocentric position and velocity</div></li>
+        <li><span class="mark">&#215;</span><div>Distance from the Sun</div></li>
+        <li><span class="mark">&#215;</span><div>Eccentricity, semi-major axis, orbital phase</div></li>
+        <li><span class="mark">&#215;</span><div>That a Sun-centred frame exists at all<small>Kepler inherited that frame; the learner does not</small></div></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="s alt" id="results"><div class="wrap">
+  <div class="kicker reveal"><b>02</b>The pilot on Tycho's Mars record</div>
+  <h2 class="reveal">Good fit is not discovery.</h2>
+  <div class="prose reveal">
+    <p>Seven predictors were fitted to Tycho's Mars declinations before <span data-k="split"></span> (<span data-k="train"></span> epochs) and scored on the <span data-k="test"></span> epochs of the 1594, 1595, 1596 and 1600 campaigns. <b>The models that fit the training years best predict the later years worst.</b> Only the Keplerian ellipse keeps tracking the planet.</p>
+  </div>
+  <div class="stat reveal">
+    <div class="g"><strong id="stEll"></strong><span>arcmin held-out error, Kepler's ellipse (6 parameters)</span></div>
+    <div class="r"><strong id="stGP"></strong><span>arcmin held-out error, Gaussian process, the best fit to the training years</span></div>
+    <div><strong id="stOr"></strong><span>arcmin held-out error, the true orbit with no fitting: a reference for Tycho's measurement error</span></div>
+  </div>
+  <div class="figure reveal">
+    <div class="keys"><span><i class="pt" style="background:var(--ref)"></i>Reference</span><span><i class="pt" style="background:var(--law)"></i>Physical law (form supplied)</span><span><i class="pt" style="background:var(--flex)"></i>Flexible fit</span><span><i class="pt" style="background:var(--ctl)"></i>Control</span></div>
+    <div class="chart" id="pilotChart"></div>
+    <p class="figcap">Median absolute error on the training years against the held-out years, in arcmin, log scales, with epoch-bootstrap 95% intervals. On the diagonal a model predicts the later years as well as it fits the earlier ones; above it, it fits without describing the motion. For scale, the full Moon spans about 30 arcmin.</p>
+  </div>
+  <p class="callout reveal"><b>The ellipse's form was supplied, so this is not a discovery.</b> It assumes a heliocentric orbit and the modern orbit of Earth: a physics-supplied reference. It shows that once the right form is written down, Tycho's later observations are predictable to about an arcminute. Finding that form from the appearances is the task.</p>
+  <details class="reveal">
+    <summary>All seven rows, with intervals</summary>
+    <div class="tablewrap"><table id="pilotTable"><thead><tr><th>Model</th><th class="n">Eff. dof</th><th class="n">In sample</th><th class="n">Held out</th></tr></thead><tbody></tbody></table></div>
+    <p class="tablenote">Every fitted row uses the Huber loss at 5 arcmin. Numbers are from version 0.3.1, which assigns each of Tycho's readings to the morning or the evening, excludes the 53 it cannot assign from the text, and reads the 1600 dates as Gregorian. The workshop paper's printed Table 2 predates that correction, under which the fitted ellipse gave 2.66 and 13.31 arcmin and the oracle 3.95 and 3.48. Every number here is pinned by an acceptance test in the repository.</p>
+  </details>
+</div></section>
+
+<section class="s"><div class="wrap">
+  <div class="kicker reveal"><b>03</b>The benchmark</div>
+  <h2 class="reveal">Three capabilities, three kinds of evidence.</h2>
+  <div class="grid3 reveal" style="margin:28px 0 30px">
+    <div class="card"><h3>Prediction</h3><p class="prose" style="font-size:15.5px;margin:0">Predict held-out observations of the same system. Ptolemaic astronomy is the historical reference: a model may predict well without describing the motion in Keplerian terms, so passing establishes predictive adequacy only.</p></div>
+    <div class="card"><h3>Global law</h3><p class="prose" style="font-size:15.5px;margin:0">Freeze the shared structure and transfer it to an unseen system from <i>k</i> new observations. The error against <i>k</i> is the result: generality and sample efficiency together.</p></div>
+    <div class="card"><h3>Local law</h3><p class="prose" style="font-size:15.5px;margin:0">Infer a fixed-size state, remove the history, and apply one transition rule repeatedly under unseen conditions.</p></div>
+  </div>
+  <div class="card reveal" style="padding:8px 8px 6px"><div class="tablewrap" style="padding:0">
+  <table class="map">
+    <thead><tr><th></th><th>Tycho's Mars</th><th>All planets (historical)</th><th>Synthetic worlds</th></tr></thead>
+    <tbody>
+      <tr><th>Prediction</th><td data-label="Tycho's Mars"><span class="pill run">Runs today</span><span class="note">declination only</span></td><td data-label="All planets (historical)"><span class="pill plan">Planned</span></td><td data-label="Synthetic worlds"><span class="pill run">Runs today</span></td></tr>
+      <tr><th>Global law</th><td data-label="Tycho's Mars"><span class="na">Not applicable</span><span class="note">one planet cannot test transfer</span></td><td data-label="All planets (historical)"><span class="pill plan">Planned</span><span class="note">third law, held-out planet</span></td><td data-label="Synthetic worlds"><span class="pill run">Runs today</span><span class="note">transfer to unseen worlds</span></td></tr>
+      <tr><th>Local law</th><td data-label="Tycho's Mars"><span class="pill plan">Planned</span></td><td data-label="All planets (historical)"><span class="pill plan">Planned</span></td><td data-label="Synthetic worlds"><span class="pill run">Runs today</span><span class="note">rollouts with no history</span></td></tr>
+    </tbody>
+  </table></div></div>
+  <p class="prose reveal" style="margin-top:22px;font-size:15.5px">Historical data are vulnerable to memorization and provide only one Solar System. The synthetic worlds are planar central-force systems observed through the same contract, each drawn from a named family by a seed. One family obeys inverse-square dynamics; a second hides the exponent of the force law, so a learner that recovers it has detected the departure from observations alone.</p>
+</div></section>
+
+<section class="s alt"><div class="wrap">
+  <div class="kicker reveal"><b>04</b>Global law</div>
+  <h2 class="reveal">A law transfers to a new world.</h2>
+  <div class="prose reveal"><p>How much evidence from an unseen world does a learner need? One that carries the law needs little. One that does not never gets there. On hidden-exponent worlds, assuming the familiar inverse square is penalized.</p></div>
+  <div class="grid2 figure reveal">
+    <div>
+      <h3>Inverse-square worlds</h3>
+      <div class="keys"><span><i style="border-color:var(--law)"></i>Frozen law</span><span><i style="border-color:var(--flex)"></i>Flexible fit</span></div>
+      <div class="chart" id="trInv"></div>
+    </div>
+    <div>
+      <h3>Hidden-exponent worlds</h3>
+      <div class="keys"><span><i style="border-color:var(--law)"></i>Law, exponent adapted</span><span><i class="dash" style="border-color:var(--sun)"></i>Law frozen at the inverse square</span></div>
+      <div class="chart" id="trHid"></div>
+    </div>
+  </div>
+  <p class="figcap reveal">Mean held-out angular error, in arcmin, on <span data-k="tw"></span> unseen worlds per family, against the number of observations <i>k</i> given from the new world. <b>A frozen law reaches <span id="trA"></span> arcmin from 128 observations; the flexible fit stays near <span id="trB"></span>.</b> Adapting the exponent recovers it to a median absolute error of <span id="exA"></span>. These entries are supplied references: they show that the score separates the cases, not that a system has discovered anything.</p>
+</div></section>
+
+<section class="s"><div class="wrap">
+  <div class="kicker reveal"><b>05</b>Local law</div>
+  <h2 class="reveal">A state and a rule keep going.</h2>
+  <div class="prose reveal"><p>Both entries see the same window of observations, then must continue alone with the history removed. One carries an 8-number state and one transition rule. The other stores a curve and a clock: it satisfies the interface, and drifts off at once.</p></div>
+  <div class="figure reveal">
+    <div class="keys"><span><i class="pt" style="background:var(--ctl)"></i>Observed window</span><span><i style="border-color:var(--ink)"></i>True apparent position</span><span><i class="dash" style="border-color:var(--law)"></i>State plus rule (8 numbers)</span><span><i style="border-color:var(--flex)"></i>Stored curve plus clock (35 numbers)</span></div>
+    <div class="chart" id="roChart"></div>
+    <p class="figcap">Apparent angle of the planet on a held-out synthetic world, in degrees, before and after the end of the observation window. The stored curve is clipped at 400 degrees from the truth. A window-consistency check separates the two entries as well: a real state gives the same future from any window. Both entries are supplied references: they show that the score separates the cases, not that a system has discovered anything.</p>
+  </div>
+</div></section>
+
+<section class="s alt"><div class="wrap">
+  <div class="kicker reveal"><b>06</b>Counterfactual gravity</div>
+  <h2 class="reveal">Worlds where gravity is not an inverse square.</h2>
+  <div class="prose reveal"><p>Same start, three force laws, <span style="font-family:var(--serif);font-size:1.12em"><i>F</i> &#8733; 1/<i>r</i><sup><i>p</i></sup></span>. Only the inverse square closes its orbit; the others turn into rosettes. A system that only recalls Solar System physics is misspecified here, and the score shows it.</p></div>
+  <div class="worlds reveal" id="worlds"></div>
+</div></section>
+
+<section class="s"><div class="wrap">
+  <div class="kicker reveal"><b>07</b>Controls on prior knowledge</div>
+  <h2 class="reveal">Scores are proxies, not certificates.</h2>
+  <div class="prose reveal"><p>A benchmark built on a famous historical case cannot certify what a pretrained system already knows. So every scored entry is run a second time on a <b>data-blind copy</b> of its input: times and split labels kept, observations shuffled across epochs. A system whose score comes from memory scores the same on both. <b>An entry earns credit only when real data help</b> by more than the noise floor (2 arcmin for Tycho's record).</p></div>
+  <div class="blind reveal">
+    <div class="card"><h3>Real input <span class="pill run">scored</span></h3><div class="strip" id="stripA"></div><div class="axisnote"><span>time</span><span>observation keeps its time</span></div></div>
+    <div class="card"><h3>Data-blind copy <span class="pill plan">control</span></h3><div class="strip" id="stripB"></div><div class="axisnote"><span>time</span><span>same values, shuffled</span></div></div>
+  </div>
+</div></section>
+
+<section class="s alt" id="use"><div class="wrap">
+  <div class="kicker reveal"><b>08</b>Use it</div>
+  <h2 class="reveal">Python and NumPy. The whole pilot reruns on one CPU.</h2>
+  <div class="prose reveal"><p>The release contains the observation contract, the synthetic generator with its world families, the route that rebuilds Tycho's Mars record locally, the scorers and the data-blind control, plus the pilot, the AI Feynman controls and the end-to-end transfer and rollout runs. Open source under the MIT License.</p></div>
+  <div class="figure reveal">
+    <div class="codehead"><span class="kicker" style="margin:0">Quick start</span><button class="copy" data-copy="code1">Copy</button></div>
+<pre id="code1"><span class="c"># install</span>
+git clone https://github.com/Neural-Continuity-Labs/keplerbench
+cd keplerbench && python -m pip install -e '.[dev,historical,pilot]'
+
+<span class="c"># a synthetic world: generate, fit the baseline, score with the data-blind control</span>
+keplerbench generate --output data/world.csv --seed 7
+keplerbench baseline --data data/world.csv --predictions pred.csv
+keplerbench data-blind --input data/world.csv --output data/blind.csv --seed 0
+keplerbench baseline --data data/blind.csv --predictions pred_blind.csv
+keplerbench evaluate-prediction --truth data/world.csv --predictions pred.csv \
+    --data-blind-predictions pred_blind.csv
+
+<span class="c"># Tycho's Mars: rebuild the record from its source, then score your declinations</span>
+keplerbench fetch-historical
+keplerbench evaluate-historical --predictions mine.csv --data-blind-predictions mine_blind.csv</pre>
+  </div>
+</div></section>
+
+<section class="final" id="cite"><div class="wrap">
+  <h2 class="reveal">Can any discovery system earn the law-side scores from observations alone?</h2>
+  <p class="prose reveal">That is the open question. Bring a system, run it on the data-blind copy too, and send the scores to <a href="mailto:akash.malhotra@neuralcontinuitylabs.com">akash.malhotra@neuralcontinuitylabs.com</a>.</p>
+  <div class="btns reveal"><a class="btn primary" href="https://github.com/Neural-Continuity-Labs/keplerbench">Run the benchmark</a><a class="btn" href="https://openreview.net/forum?id=RdErwlc7jJ">Read the paper</a></div>
+  <div class="figure reveal" style="text-align:left;max-width:760px;margin:56px auto 0">
+    <div class="codehead"><span class="kicker" style="margin:0">Cite</span><button class="copy" data-copy="bib">Copy</button></div>
+<pre id="bib">@inproceedings{malhotra2026keplerbench,
+  title     = {KeplerBench: A Benchmark for Scientific Discovery
+               from Astronomical Observations},
+  author    = {Malhotra, Akash},
+  booktitle = {NeurIPS 2026 Workshop on Sim2Science:
+               ML with Imperfect Scientific Models},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=RdErwlc7jJ}
+}</pre>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>
+    <p>Tycho Brahe's observations are public domain. The pilot uses Pafko's transcription of Dreyer's edition of the observation books; it carries a copyright notice without a license, so the benchmark fetches it from its source and no file here or in the repository carries declination values derived from it. Planet paths on this page are computed from modern orbital elements.</p>
+  </div>
+  <div>
+    <p>KeplerBench &middot; MIT License<br>Accepted at the NeurIPS 2026 Workshop Sim2Science: ML with Imperfect Scientific Models</p>
+    <p><a href="https://github.com/Neural-Continuity-Labs/keplerbench">github.com/Neural-Continuity-Labs/keplerbench</a><br><a href="mailto:akash.malhotra@neuralcontinuitylabs.com">akash.malhotra@neuralcontinuitylabs.com</a><br><a href="https://neuralcontinuitylabs.com/">Neural Continuity Labs</a></p>
+  </div>
+</div></footer>
+
+<script>/*__DATA__*/</script>
+<script>
+(function(){
+"use strict";
+var KB = window.KB;
+var still = /[?&]frame=/.test(location.search);
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+var NS = "http://www.w3.org/2000/svg";
+var C = {mars:"#e8643c", earth:"#5b9cff", sun:"#f2bf4f", law:"#3fcf9a", flex:"#ff7aa2", ctl:"#8f97a6", ref:"#f2bf4f", ink:"#ece6d6", ink2:"#b9b4a7", muted:"#7f8796", line:"#1d2433", line2:"#2a3345"};
+function fmt(x){ return x >= 100 ? Math.round(x).toLocaleString("en-US") : x.toFixed(2); }
+
+/* facts into the prose */
+var F = {dates:KB.facts.dates, split:KB.facts.split, train:KB.facts.train, test:KB.facts.test, tw:KB.transfer.worlds};
+document.querySelectorAll("[data-k]").forEach(function(el){ el.textContent = F[el.dataset.k]; });
+
+/* ---------- hero: the pretzel ---------- */
+var cv = document.getElementById("sky"), ctx = cv.getContext("2d");
+var M = KB.orbits.mars, E = KB.orbits.earth, N = M.length, JD0 = KB.orbits.jd0, STEP = KB.orbits.step;
+var obsIdx = KB.orbits.obs.map(function(j){ return (j - JD0) / STEP; });
+var stars = []; (function(){ var s = 7; function r(){ s = (s * 16807) % 2147483647; return s / 2147483647; } for (var i = 0; i < 170; i++) stars.push([r(), r(), r() * 1.1 + .2, r() * .5 + .15]); })();
+function lerpPt(A, f){ var i = Math.min(N - 2, Math.floor(f)), u = f - i; return [A[i][0] + (A[i+1][0] - A[i][0]) * u, A[i][1] + (A[i+1][1] - A[i][1]) * u]; }
+var lam = 1, lamT = 1, t = 0, hold = 0, W = 0, H = 0, dpr = 1, last = 0;
+function size(){ var r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+function setView(v){ lamT = v; document.getElementById("vEarth").setAttribute("aria-pressed", v === 1); document.getElementById("vSun").setAttribute("aria-pressed", v === 0); if (reduce) { lam = v; draw(); } }
+document.getElementById("vEarth").onclick = function(){ setView(1); };
+document.getElementById("vSun").onclick = function(){ setView(0); };
+cv.onclick = function(){ setView(lamT === 1 ? 0 : 1); };
+var yearEl = document.getElementById("year");
+function yearOf(f){ var jd = JD0 + f * STEP; return Math.floor(2000 + (jd - 2451545) / 365.25 + 0.0001); }
+function draw(){
+  var cx = W / 2, cy = H / 2 - 8, R = Math.min(W, H) / 2 * 0.86;
+  var ext = 2.67 * lam + 1.67 * (1 - lam), k = R / ext;
+  function P(p, e){ return [cx + (p[0] - lam * e[0]) * k, cy - (p[1] - lam * e[1]) * k]; }
+  ctx.clearRect(0, 0, W, H);
+  for (var s = 0; s < stars.length; s++) { var st = stars[s]; ctx.fillStyle = "rgba(236,230,214," + st[3] + ")"; ctx.fillRect(st[0] * W, st[1] * H, st[2], st[2]); }
+  var i, p, cur = Math.min(N - 1, t);
+  // ghost paths: Mars (full), Earth orbit and Sun path
+  ctx.lineWidth = 1; ctx.strokeStyle = "rgba(232,100,60,.09)"; ctx.beginPath();
+  for (i = 0; i < N; i++) { p = P(M[i], E[i]); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke();
+  ctx.strokeStyle = "rgba(91,156,255," + (.22 * (1 - lam) + .04) + ")"; ctx.beginPath();
+  for (i = 0; i < 100; i++) { p = [cx + E[i][0] * (1 - lam) * k, cy - E[i][1] * (1 - lam) * k]; i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke();
+  ctx.strokeStyle = "rgba(242,191,79," + (.28 * lam) + ")"; ctx.beginPath();
+  for (i = 0; i < 100; i++) { p = [cx - E[i][0] * lam * k, cy + E[i][1] * lam * k]; i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke();
+  // bright trail up to now, fading over the last eight years
+  var tail = 730, i0 = Math.max(0, Math.floor(cur) - tail);
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 1.9;
+  for (i = i0; i < Math.floor(cur); i++) {
+    var a = Math.pow((i - i0) / tail, 1.6) * .95 + .05;
+    var p1 = P(M[i], E[i]), p2 = P(M[i+1], E[i+1]);
+    ctx.strokeStyle = "rgba(232,100,60," + a.toFixed(3) + ")"; ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+  }
+  // Tycho's dates
+  for (var o = 0; o < obsIdx.length; o++) { var f = obsIdx[o]; if (f > cur) break;
+    p = P(lerpPt(M, f), lerpPt(E, f)); var age = cur - f, g = age < 25 ? 2.8 - age / 25 * 1.2 : 1.6;
+    ctx.fillStyle = age < 25 ? "#fff" : "rgba(255,255,255,.78)"; ctx.beginPath(); ctx.arc(p[0], p[1], g, 0, 6.283); ctx.fill(); }
+  var mN = lerpPt(M, cur), eN = lerpPt(E, cur);
+  var pm = P(mN, eN), pe = [cx + eN[0] * (1 - lam) * k, cy - eN[1] * (1 - lam) * k], ps = [cx - eN[0] * lam * k, cy + eN[1] * lam * k];
+  ctx.strokeStyle = "rgba(236,230,214,.28)"; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(pe[0], pe[1]); ctx.lineTo(pm[0], pm[1]); ctx.stroke(); ctx.setLineDash([]);
+  glow(ps, C.sun, 7, 26); glow(pe, C.earth, 4.5, 14); glow(pm, C.mars, 4.5, 16);
+  yearEl.textContent = yearOf(cur);
+}
+function glow(p, col, r, rg){ var g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rg); g.addColorStop(0, col + "aa"); g.addColorStop(1, col + "00"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], rg, 0, 6.283); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 6.283); ctx.fill(); }
+var heroVisible = true;
+function frame(ts){
+  var dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
+  if (heroVisible) {
+    if (q) {} else if (t >= N - 1) { hold += dt; if (hold > 2.5) { t = 0; hold = 0; } } else t += dt * 92;
+    lam += (lamT - lam) * Math.min(1, dt * 2.6);
+    draw();
+  }
+  requestAnimationFrame(frame);
+}
+var q = /[?&]frame=([\d.]+)/.exec(location.search); if (q) { t = (N - 1) * +q[1]; if (/sun/.test(location.search)) { lam = 0; setView(0); } document.documentElement.classList.add("still"); }
+size(); addEventListener("resize", function(){ size(); if (reduce) draw(); });
+if (reduce) { t = N - 1; draw(); } else requestAnimationFrame(frame);
+if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ heroVisible = es[0].isIntersecting; }).observe(cv);
+
+/* ---------- svg helpers ---------- */
+function el(tag, attrs, parent){ var e = document.createElementNS(NS, tag); for (var a in attrs) e.setAttribute(a, attrs[a]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs){ var a = {x:x, y:y, "class":"svgtext"}; for (var k in attrs) a[k] = attrs[k]; var e = el("text", a, parent); e.textContent = s; return e; }
+function logS(d0, d1, r0, r1){ var l0 = Math.log10(d0), l1 = Math.log10(d1); return function(v){ return r0 + (Math.log10(v) - l0) / (l1 - l0) * (r1 - r0); }; }
+function linS(d0, d1, r0, r1){ return function(v){ return r0 + (v - d0) / (d1 - d0) * (r1 - r0); }; }
+function path(pts){ return pts.map(function(p, i){ return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(""); }
+function responsive(id, render){ var host = document.getElementById(id), w0 = 0;
+  function go(){ var w = Math.round(host.clientWidth); if (w && w !== w0) { w0 = w; host.innerHTML = ""; render(host, w); } }
+  go(); if ("ResizeObserver" in window) new ResizeObserver(go).observe(host); else addEventListener("resize", go); }
+function logAxis(svg, s, ticks, x0, x1, horizontal, y){ ticks.forEach(function(v){
+  var p = s(v), lab = v >= 1000 ? (v / 1000) + "k" : String(v);
+  if (horizontal) { el("line", {x1:p, x2:p, y1:y[0], y2:y[1], stroke:C.line, "stroke-width":1}, svg); txt(svg, p, y[1] + 18, lab, {"text-anchor":"middle", "font-size":12}); }
+  else { el("line", {x1:x0, x2:x1, y1:p, y2:p, stroke:C.line, "stroke-width":1}, svg); txt(svg, x0 - 8, p + 4, lab, {"text-anchor":"end", "font-size":12}); } }); }
+
+/* ---------- pilot ---------- */
+var T = KB.table, kindCol = {reference:C.ref, law:C.law, flexible:C.flex, control:C.ctl};
+var short = {"Oracle":"Oracle", "Ellipse":"Kepler's ellipse", "Ptolemaic":"Epicycles", "Flexible":"Gaussian process", "Sine":"Sine waves", "Symbolic":"AI Feynman", "Constant":"Constant"};
+var place = {"Oracle":[1, -1], "Ellipse":[1, 1], "Ptolemaic":[1, 1], "Flexible":[1, -1], "Sine":[1, 0], "Symbolic":[-1, 0], "Constant":[1, 1]};
+var placeN = {"Oracle":[1, -1], "Ellipse":[1, 1], "Ptolemaic":[1, 0], "Flexible":[1, -1], "Sine":[1, 0], "Symbolic":[-1, 0], "Constant":[-1, 1]};
+var shortN = {"Flexible":"GP", "Ptolemaic":"Epicycles", "Ellipse":"Ellipse"};
+function key(r){ for (var k in place) if (r.label.indexOf(k) === 0) return k; }
+function rowBy(p){ return T.filter(function(r){ return r.label.indexOf(p) === 0; })[0]; }
+document.getElementById("stEll").textContent = fmt(rowBy("Ellipse").out);
+document.getElementById("stGP").textContent = fmt(rowBy("Flexible").out);
+document.getElementById("stOr").textContent = fmt(rowBy("Oracle").out);
+var tb = document.querySelector("#pilotTable tbody");
+T.forEach(function(r){ var tr = document.createElement("tr");
+  tr.innerHTML = '<td><span class="dot" style="background:' + kindCol[r.kind] + '"></span>' + r.label + '</td><td class="n">' + (r.dof === null ? "n/a" : r.dof) + '</td><td class="n">' + r.ins.toFixed(2) + '<span class="ci">[' + r.ins_ci[0].toFixed(2) + ', ' + r.ins_ci[1].toFixed(2) + ']</span></td><td class="n">' + r.out.toFixed(2) + '<span class="ci">[' + r.out_ci[0].toFixed(2) + ', ' + r.out_ci[1].toFixed(2) + ']</span></td>';
+  tb.appendChild(tr); });
+responsive("pilotChart", function(host, w){
+  var narrow = w < 560, h = Math.round(Math.min(560, Math.max(380, w * .62)));
+  var m = {l:narrow ? 44 : 58, r:narrow ? 12 : 24, t:14, b:narrow ? 52 : 56};
+  var svg = el("svg", {viewBox:"0 0 " + w + " " + h, role:"img", "aria-label":"Training error against held-out error for seven models"}, host);
+  var x = logS(0.5, 3000, m.l, w - m.r), y = logS(0.5, 3000, h - m.b, m.t);
+  var tk = [1, 10, 100, 1000];
+  logAxis(svg, x, tk, 0, 0, true, [m.t, h - m.b]); logAxis(svg, y, tk, m.l, w - m.r, false);
+  el("path", {d:path([[x(.5), y(.5)], [x(3000), y(3000)], [x(.5), y(3000)]]) + "Z", fill:"rgba(255,122,162,.045)"}, svg);
+  el("line", {x1:x(.5), y1:y(.5), x2:x(3000), y2:y(3000), stroke:C.muted, "stroke-dasharray":"4 5", "stroke-width":1}, svg);
+  txt(svg, x(narrow ? 6 : 12), y(narrow ? 60 : 90), "predicts worse than it fits", {"font-size":narrow ? 11.5 : 13, fill:C.flex, opacity:.8});
+  txt(svg, x(250), y(150), "on the diagonal", {"font-size":11.5, fill:C.muted, transform:"rotate(" + (-Math.atan2(y(1) - y(1000), x(1000) - x(1)) * 180 / Math.PI) + " " + x(250) + " " + y(150) + ")"});
+  txt(svg, (m.l + w - m.r) / 2, h - 10, "Error on the training years (arcmin)", {"text-anchor":"middle", "font-size":12.5, fill:C.ink2});
+  txt(svg, 14, (m.t + h - m.b) / 2, "Error on later years (arcmin)", {"text-anchor":"middle", "font-size":12.5, fill:C.ink2, transform:"rotate(-90 14 " + ((m.t + h - m.b) / 2) + ")"});
+  T.forEach(function(r, i){
+    var g = el("g", {"class":"pt"}, svg), c = kindCol[r.kind];
+    var px = x(r.ins), py = y(r.out);
+    el("line", {x1:x(r.ins_ci[0]), x2:x(r.ins_ci[1]), y1:py, y2:py, stroke:c, "stroke-width":1.4, opacity:.6}, g);
+    el("line", {x1:px, x2:px, y1:y(r.out_ci[0]), y2:y(r.out_ci[1]), stroke:c, "stroke-width":1.4, opacity:.6}, g);
+    el("circle", {cx:px, cy:py, r:narrow ? 5.5 : 7, fill:c, stroke:"#06080d", "stroke-width":2}, g);
+    var pl = (narrow ? placeN : place)[key(r)], lx = px + pl[0] * 10, ly = py + (pl[1] === -1 ? -10 : pl[1] === 1 ? 19 : 4.5), anc = pl[0] > 0 ? "start" : "end";
+    if (narrow) {
+      var t0 = txt(g, lx, ly, "", {"text-anchor":anc, "font-size":11.5});
+      var a1 = el("tspan", {fill:C.ink, "font-weight":600}, t0); a1.textContent = (shortN[key(r)] || short[key(r)]) + " ";
+      var a2 = el("tspan", {fill:c}, t0); a2.textContent = fmt(r.out);
+    } else {
+      var t1 = txt(g, lx, ly, short[key(r)], {"text-anchor":anc, "font-size":13.5, fill:C.ink, "font-weight":600});
+      var t2 = txt(g, lx, ly + 16, fmt(r.out), {"text-anchor":anc, "font-size":12.5, fill:c});
+      if (pl[1] === -1) { t1.setAttribute("y", ly - 14); t2.setAttribute("y", ly + 1); }
+    }
+    el("title", {}, g).textContent = r.label + ": " + r.ins.toFixed(2) + " in sample, " + r.out.toFixed(2) + " held out (arcmin)";
+  });
+});
+
+/* ---------- transfer ---------- */
+function transferChart(id, series){
+  responsive(id, function(host, w){
+    var h = Math.round(Math.max(270, Math.min(340, w * .68))), m = {l:46, r:56, t:12, b:44};
+    var svg = el("svg", {viewBox:"0 0 " + w + " " + h, role:"img", "aria-label":"Transfer error against number of observations"}, host);
+    var x = logS(4, 128, m.l, w - m.r), y = logS(1, 10000, h - m.b, m.t);
+    logAxis(svg, y, [1, 10, 100, 1000, 10000], m.l, w - m.r, false);
+    [4, 8, 16, 32, 64, 128].forEach(function(v){ txt(svg, x(v), h - m.b + 18, v, {"text-anchor":"middle", "font-size":12}); });
+    txt(svg, (m.l + w - m.r) / 2, h - 6, "observations from the new world, k", {"text-anchor":"middle", "font-size":12.5, fill:C.ink2});
+    series.forEach(function(s, si){
+      var pts = s.d.k.map(function(k, i){ return [x(k), y(s.d.mean[i])]; });
+      var pth = el("path", {d:path(pts), fill:"none", stroke:s.c, "stroke-width":2.6, "stroke-dasharray":s.dash ? "6 5" : "none", "stroke-linejoin":"round"}, svg);
+      pts.forEach(function(p){ el("circle", {cx:p[0], cy:p[1], r:3.4, fill:s.c}, svg); });
+      var lp = pts[pts.length - 1]; txt(svg, lp[0] + 8, lp[1] + 4, fmt(s.d.mean[s.d.mean.length - 1]), {"font-size":12.5, fill:s.c, "font-weight":600});
+      if (!reduce && !still && !s.dash) { var L = pth.getTotalLength(); pth.style.strokeDasharray = L; pth.style.strokeDashoffset = L; pth.style.transition = "stroke-dashoffset 1.6s ease " + (si * .25) + "s"; onView(host, function(){ pth.style.strokeDashoffset = 0; }); }
+    });
+  });
+}
+var tr = KB.transfer;
+transferChart("trInv", [{d:tr.inv.shared_law, c:C.law}, {d:tr.inv.flexible, c:C.flex}]);
+transferChart("trHid", [{d:tr.hid.adapted_p, c:C.law}, {d:tr.hid.frozen_p2, c:C.sun, dash:1}]);
+document.getElementById("trA").textContent = fmt(tr.inv.shared_law.mean[5]);
+document.getElementById("trB").textContent = fmt(tr.inv.flexible.mean[5]);
+document.getElementById("exA").textContent = KB.expo_median_abs.toFixed(4);
+
+/* ---------- rollout ---------- */
+responsive("roChart", function(host, w){
+  var R = KB.rollout, h = Math.round(Math.max(300, Math.min(440, w * .48))), m = {l:52, r:16, t:26, b:44};
+  var svg = el("svg", {viewBox:"0 0 " + w + " " + h, role:"img", "aria-label":"Rollouts after the observation window"}, host);
+  var all = R.window_ang.concat(R.truth, R.dynamical, R.clock), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+  var x = linS(0, R.t[R.t.length - 1], m.l, w - m.r), y = linS(Math.floor(lo / 180) * 180, Math.ceil(hi / 180) * 180, h - m.b, m.t);
+  for (var v = Math.floor(lo / 180) * 180; v <= hi + 180; v += 180) { el("line", {x1:m.l, x2:w - m.r, y1:y(v), y2:y(v), stroke:C.line}, svg); txt(svg, m.l - 8, y(v) + 4, v + "°", {"text-anchor":"end", "font-size":12}); }
+  [0, 10, 20, 30, 40].forEach(function(v){ txt(svg, x(v), h - m.b + 18, v, {"text-anchor":"middle", "font-size":12}); });
+  txt(svg, (m.l + w - m.r) / 2, h - 6, "time", {"text-anchor":"middle", "font-size":12.5, fill:C.ink2});
+  el("rect", {x:x(R.window_end), y:m.t, width:w - m.r - x(R.window_end), height:h - m.b - m.t, fill:"rgba(255,255,255,.025)"}, svg);
+  el("line", {x1:x(R.window_end), x2:x(R.window_end), y1:m.t - 6, y2:h - m.b, stroke:C.ink2, "stroke-dasharray":"3 4"}, svg);
+  txt(svg, x(R.window_end) + 8, m.t + 6, "history removed", {"font-size":12.5, fill:C.ink});
+  txt(svg, x(R.window_end) - 8, m.t + 6, "observed window", {"font-size":12.5, fill:C.muted, "text-anchor":"end"});
+  R.window_t.forEach(function(tt, i){ el("circle", {cx:x(tt), cy:y(R.window_ang[i]), r:2.1, fill:C.ctl}, svg); });
+  var clip = el("clipPath", {id:"roClip"}, el("defs", {}, svg)), cr = el("rect", {x:x(R.window_end) - 2, y:0, width:reduce || still ? w : 0, height:h}, clip);
+  var g = el("g", {"clip-path":"url(#roClip)"}, svg);
+  function line(arr, col, wd, dash){ el("path", {d:path(R.t.map(function(tt, i){ return [x(tt), y(arr[i])]; })), fill:"none", stroke:col, "stroke-width":wd, "stroke-dasharray":dash || "none", "stroke-linejoin":"round"}, g); }
+  line(R.clock, C.flex, 2); line(R.truth, C.ink, 4.5); line(R.dynamical, C.law, 2, "7 6");
+  if (!reduce && !still) { cr.style.transition = "width 2.4s cubic-bezier(.4,0,.2,1)"; onView(host, function(){ cr.setAttribute("width", w); cr.style.width = w + "px"; }); }
+});
+
+/* ---------- counterfactual worlds ---------- */
+(function(){
+  var host = document.getElementById("worlds");
+  [["1.7", "p = 1.7", "weaker falloff"], ["2.0", "p = 2", "inverse square"], ["2.3", "p = 2.3", "stronger falloff"]].forEach(function(spec, i){
+    var pts = KB.counterfactual[spec[0]], fig = document.createElement("figure"); host.appendChild(fig);
+    var S = 200, ext = 0; pts.forEach(function(p){ ext = Math.max(ext, Math.abs(p[0]), Math.abs(p[1])); });
+    var k = S / 2 * .9 / ext, svg = el("svg", {viewBox:"0 0 " + S + " " + S, role:"img", "aria-label":"Orbit with force exponent " + spec[0]}, fig);
+    el("circle", {cx:S / 2, cy:S / 2, r:5, fill:C.sun}, svg);
+    var col = spec[0] === "2.0" ? C.law : C.mars;
+    var p = el("path", {d:path(pts.map(function(q){ return [S / 2 + q[0] * k, S / 2 - q[1] * k]; })), fill:"none", stroke:col, "stroke-width":1.1, opacity:.9}, svg);
+    var cap = document.createElement("figcaption"); cap.innerHTML = "<b>" + spec[1] + "</b><br>" + spec[2]; fig.appendChild(cap);
+    if (!reduce && !still) { var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.style.transition = "stroke-dashoffset 5s linear " + (i * .3) + "s"; onView(fig, function(){ p.style.strokeDashoffset = 0; }); }
+  });
+})();
+
+/* ---------- data-blind strips ---------- */
+(function(){
+  var n = 24, vals = [];
+  for (var i = 0; i < n; i++) vals.push(50 + 38 * Math.sin(i / n * 2 * Math.PI * 1.6 + .6));
+  var A = document.getElementById("stripA"), B = document.getElementById("stripB"), bars = [];
+  vals.forEach(function(v){ var a = document.createElement("span"); a.style.height = v + "%"; A.appendChild(a); var b = document.createElement("span"); b.style.height = v + "%"; B.appendChild(b); bars.push(b); });
+  var s = 3; function r(){ s = (s * 16807) % 2147483647; return s / 2147483647; }
+  function shuffle(){ var p = vals.slice(); for (var i = p.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = p[i]; p[i] = p[j]; p[j] = t; } bars.forEach(function(b, i){ b.style.height = p[i] + "%"; }); }
+  shuffle(); if (!reduce && !still) onView(B, function(){ setInterval(shuffle, 2600); });
+})();
+
+/* ---------- reveal and copy ---------- */
+function onView(node, fn){ if (!("IntersectionObserver" in window)) return fn(); var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { io.disconnect(); fn(); } }, {threshold:.25}); io.observe(node); }
+document.querySelectorAll(".reveal").forEach(function(n){ onView(n, function(){ n.classList.add("in"); }); });
+document.querySelectorAll(".copy").forEach(function(b){ b.onclick = function(){
+  var t = document.getElementById(b.dataset.copy).innerText;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent = "Copied"; setTimeout(function(){ b.textContent = "Copy"; }, 1600); }, function(){ b.textContent = "Select and copy"; });
+}; });
+})();
+</script>
+</body>
+</html>

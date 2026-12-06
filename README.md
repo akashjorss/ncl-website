@@ -26,6 +26,7 @@ The selected Mineral design uses pale sage `#EDF2ED`, forest ink `#193C34`, and 
 - `assets/field-still.webp`: still captured from the GPU field, used as fallback for no JavaScript or unavailable WebGL. Reduced-motion and `?static` render one still WebGL frame, with the WebP available if GPU rendering fails.
 - `i18n.js`, `site.js`: EN/FR/DE interface copy, language persistence and contact form. All four current notes are available in English, French and German. Translations are edited as separate Markdown files; a note without a translation retains an explicit English fallback. Markdown and KaTeX are build-time dependencies only. Equation CSS is loaded only by notes containing math.
 - `research.html`, `contact.html`, `legal.html`, `notes/`: generated supporting pages. Preserve generated files in commits.
+- `keplerbench/`: the standalone KeplerBench project page (neuralcontinuitylabs.com/keplerbench/), outside the Mineral build. `keplerbench/index.html` is generated: edit `keplerbench/src/template.html` and run `python3 keplerbench/src/build.py`, which inlines the numbers from the result files in `~/NCL/keplerbench`.
 - `motion.js` and root `og.png` are retained legacy assets, unused by the redesign. New social metadata uses `assets/og.png`.
 
 ## Add a note
