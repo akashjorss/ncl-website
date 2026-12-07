@@ -1,78 +1,82 @@
-"""Build ../index.html (neuralcontinuitylabs.com/keplerbench) from template.html, inlining every
-number and curve from the keplerbench repository's committed result files. Run: python3 build.py"""
+"""Build ../index.html (neuralcontinuitylabs.com/keplerbench) from template.html.
+
+Every number comes from the keplerbench repository's committed results (version 0.3.1); the
+Table 2 rows are checked against experiments/pilot/TABLE2.md. Curves come from data/:
+  forecast.json  modern-orbit declination, times of Tycho's readings, and the 1594 forecasts (forecast.py)
+  cutoffs.json   the same three models refitted with training ending 1588 to 1596 (forecast_cutoffs.py)
+  orbits.json    modern-orbit positions of Mars and Earth, and the dates of Tycho's readings
+No Tycho declination value is embedded. Run: python3 build.py
+"""
 import json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KB = os.path.expanduser("~/NCL/keplerbench")  # the public code repo with the result files
-DATA = os.path.join(HERE, "data")  # modern-orbit Mars/Earth paths and synthetic sky tracks
-
-def load(*p):
-    return json.load(open(os.path.join(*p)))
+KB = os.path.expanduser("~/NCL/keplerbench")
+DATA = os.path.join(HERE, "data")
+load = lambda *p: json.load(open(os.path.join(*p)))
 
 pilot = load(KB, "experiments/pilot/results_summary.json")
-transfer = load(KB, "experiments/synthetic_demo/transfer_results.json")
-rollout = load(KB, "experiments/synthetic_demo/rollout_results.json")
-expo = load(KB, "experiments/synthetic_demo/exponent_recovery.json")
-orbits = load(DATA, "orbits.json")
-fig = load(DATA, "synthetic_tracks.json")
-
-# Table 2: six rows from the headline table, AI Feynman row parsed from the regenerated TABLE2.md
-names = {
-    "modern_unfitted": ("Oracle (true orbit, no fitting)", "reference"),
-    "kepler6": ("Ellipse fitted to Tycho (Keplerian)", "law"),
-    "epicycle_K25_saturated": ("Ptolemaic epicycles (25 terms)", "flexible"),
-    "gp_quasiperiodic": ("Flexible curve fit (Gaussian process)", "flexible"),
-    "control_mean": ("Constant (training mean)", "control"),
-}
-rows = {r["model"]: r for r in pilot["headline"]["table"]}
-table = []
-for key, (label, kind) in names.items():
-    r = rows[key]
-    table.append(dict(label=label, kind=kind, dof=round(r["effective_dof"]),
-                      ins=r["in_sample_medae"], ins_ci=r["in_sample_ci95"],
-                      out=r["held_out_medae"], out_ci=r["held_out_ci95"]))
 t2 = open(os.path.join(KB, "experiments/pilot/TABLE2.md")).read()
-def md_row(label):
+
+def md(label):
     line = next(l for l in t2.splitlines() if l.startswith("| " + label))
-    cells = [c.strip() for c in line.strip("|").split("|")]
-    def num(s):
-        m = re.match(r"([\d.]+) \[([\d.]+), ([\d.]+)\]", s)
-        return float(m.group(1)), [float(m.group(2)), float(m.group(3))]
-    return cells, num(cells[3]), num(cells[4])
-for label, kind in (("Sine-wave fit (ridge)", "control"), ("Symbolic regression (AI Feynman)", "control")):
-    cells, (i, ici), (o, oci) = md_row(label)
-    table.append(dict(label=label, kind=kind, dof=None if cells[2] == "--" else int(cells[2]),
-                      ins=i, ins_ci=ici, out=o, out_ci=oci))
-# cross-check every row against TABLE2.md as printed
-for row in table:
-    _, (i, _), (o, _) = md_row(row["label"])
-    assert abs(round(row["ins"], 2) - i) < 1e-9 and abs(round(row["out"], 2) - o) < 1e-9, row["label"]
-order = ["Oracle", "Ellipse", "Ptolemaic", "Flexible", "Sine", "Symbolic", "Constant"]
-table.sort(key=lambda r: next(i for i, p in enumerate(order) if r["label"].startswith(p)))
+    c = [x.strip() for x in line.strip("|").split("|")]
+    return float(c[3].split()[0]), float(c[4].split()[0])
 
+ROWS = [  # key, label on the page, TABLE2.md label, headline model id (None: parse TABLE2.md)
+    ("ellipse", "Kepler's ellipse, physics supplied", "Ellipse fitted to Tycho", "kepler6"),
+    ("oracle", "True orbit, nothing fitted", "Oracle", "modern_unfitted"),
+    ("gp", "Gaussian process, quasi-periodic kernel", "Flexible curve fit", "gp_quasiperiodic"),
+    ("epicycles", "Epicycles, 25 terms", "Ptolemaic epicycles", "epicycle_K25_saturated"),
+    ("sine", "Sine waves (ridge)", "Sine-wave fit", None),
+    ("aif", "Symbolic regression (AI Feynman)", "Symbolic regression", None),
+    ("const", "Constant", "Constant", "control_mean"),
+]
+head = {r["model"]: r for r in pilot["headline"]["table"]}
+table = []
+for key, label, mdl, mid in ROWS:
+    i, o = md(mdl)
+    if mid:
+        r = head[mid]
+        assert round(r["in_sample_medae"], 2) == i and round(r["held_out_medae"], 2) == o, key
+        i, o = r["in_sample_medae"], r["held_out_medae"]
+    table.append(dict(key=key, label=label, ins=i, out=o))
+
+fc = load(DATA, "forecast.json")
+for k, key in (("ellipse", "ellipse"), ("epicycles", "epicycles"), ("gp", "gp")):
+    assert abs(fc["held_out_median_arcmin"][k] - next(r["out"] for r in table if r["key"] == key)) < 0.01, k
+orb = load(DATA, "orbits.json")
 d = pilot["data"]
-facts = dict(raw=d["n_raw_rows"], epochs=d["n_epochs"], train=d["n_train"], test=d["n_test"],
-             dates=len(orbits["obs_jd"]), split=d["split_year"])
-assert facts["epochs"] == 340 and facts["dates"] == 217
+facts = dict(train=d["n_train"], test=d["n_test"], dates=len(orb["obs_jd"]))
+assert (facts["train"], facts["test"], facts["dates"]) == (254, 86, 217)
 
-def curves(fam):
-    return {k: dict(k=v["k_values"], mean=[round(x, 2) for x in v["mean_curve_arcminutes"]])
-            for k, v in transfer[fam].items() if isinstance(v, dict) and "k_values" in v}
-
-import statistics
-w0 = rollout["worlds"]
-data = dict(
-    table=table, facts=facts,
-    orbits=dict(jd0=orbits["jd0"], step=orbits["step"], mars=orbits["mars"], earth=orbits["earth"],
-                obs=orbits["obs_jd"]),
-    transfer=dict(inv=curves("inverse_square"), hid=curves("hidden_exponent"), worlds=len(transfer["inverse_square"]["shared_law"]["worlds"])),
-    expo_median_abs=statistics.median(x["abs_error"] for x in expo["worlds"]),
-    rollout=fig["rollout"],
-    rollout_worlds=len(w0),
-    counterfactual=fig["counterfactual"],
-)
-AFFILIATION = '<a href="https://neuralcontinuitylabs.com/">Neural Continuity Labs</a>, Inria-Saclay'
-tpl = open(os.path.join(HERE, "template.html")).read().replace("__AFFILIATION__", AFFILIATION)
+tr = load(KB, "experiments/synthetic_demo/transfer_results.json")["inverse_square"]
+law, flex = tr["shared_law"], tr["flexible"]
+assert law["k_values"][-1] == flex["k_values"][-1] == 128
+transfer = dict(k=128, law=law["mean_curve_arcminutes"][-1], flex=flex["mean_curve_arcminutes"][-1], worlds=len(law["worlds"]))
+assert round(transfer["law"], 1) == 3.5 and round(transfer["flex"]) == 4607  # paper: 3.5 against 4607, ten worlds
+cut = load(DATA, "cutoffs.json")  # forecast_cutoffs.py: same models refitted at five cutoffs
+for k, key in (("ellipse", "ellipse"), ("epicycles", "epicycles"), ("gp", "gp")):
+    assert abs(cut["1594"]["held_out_median_arcmin"][k] - next(r["out"] for r in table if r["key"] == key)) < 0.01, k
+    assert cut["1594"]["forecast_deg"][k] == fc["forecast_deg"][k], k
+assert (cut["1594"]["n_train"], cut["1594"]["n_test"]) == (254, 86) and cut["1594"]["first_index"] == fc["first_forecast_index"]
+cs = load(KB, "experiments/pilot/cutoff_sensitivity.json")  # the paper's appendix cutoffs
+MID = {"ellipse": "kepler6", "epicycles": "epicycle_K25_saturated", "gp": "gp_quasiperiodic"}
+for sp in cs["splits"]:
+    y = str(sp["split_year"])
+    for k, mid in MID.items():
+        assert abs(cut[y]["held_out_median_arcmin"][k] - sp["models"][mid]["held_out"]["medae"]) < 0.01, (y, k)
+    assert cut[y]["n_test"] == sp["n_held_out"], y
+SHOW = ("1588", "1590", "1592", "1593", "1594", "1595")  # 1588 and 1590 are new runs, the rest are in the paper
+cut = {y: dict(first_index=c["first_index"], n_test=c["n_test"], held_out_median_arcmin=c["held_out_median_arcmin"],
+               forecast_deg={k: [round(max(-200.0, min(200.0, v)), 2) for v in a] for k, a in c["forecast_deg"].items()}) for y, c in cut.items() if y in SHOW}
+fc = {k: fc[k] for k in ("year", "truth_deg", "obs_year")}
+data = dict(table=table, facts=facts, forecast=fc, orbits=orb, transfer=transfer, cutoffs=cut)
+tpl = open(os.path.join(HERE, "template.html")).read()
 out = tpl.replace("/*__DATA__*/", "window.KB=" + json.dumps(data, separators=(",", ":")) + ";")
+gp = next(r for r in table if r["key"] == "gp")  # numbers typed into the static text must match the data
+og = re.search(r'og:description" content="([^"]*)"', tpl).group(1)
+assert "%.2f arcminutes" % gp["ins"] in og and "by %d." % round(gp["out"]) in og, og
+assert "reduced to %d epochs," % (facts["train"] + facts["test"]) in tpl
+assert not re.search("[–—]", out)
 open(os.path.join(os.path.dirname(HERE), "index.html"), "w").write(out)
-print("index.html", len(out), "bytes; facts", facts, "; expo", data["expo_median_abs"])
+print("index.html", len(out), "bytes", facts)
