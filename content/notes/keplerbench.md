@@ -15,4 +15,4 @@ The ellipse model was given its physical structure. Its result shows why that st
 
 Accepted at Machine Learning with Imperfect Scientific Models (Sim2Science), a workshop at the 2026 Conference on Neural Information Processing Systems (NeurIPS).
 
-[Paper](https://openreview.net/forum?id=RdErwlc7jJ) · [Code](https://github.com/Neural-Continuity-Labs/keplerbench)
+[Paper](https://openreview.net/forum?id=RdErwlc7jJ) · [NeurIPS](https://neurips.cc/virtual/2026/loc/paris/workshop/137629) · [Code](https://github.com/Neural-Continuity-Labs/keplerbench)
