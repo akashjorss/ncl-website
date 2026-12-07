@@ -15,4 +15,4 @@ La structure physique du modèle elliptique était fournie. Le résultat montre 
 
 Accepté à l’atelier Machine Learning with Imperfect Scientific Models (Sim2Science) de la Conference on Neural Information Processing Systems (NeurIPS) 2026.
 
-[Code](https://github.com/Neural-Continuity-Labs/keplerbench)
+[Article](https://openreview.net/forum?id=RdErwlc7jJ) · [Code](https://github.com/Neural-Continuity-Labs/keplerbench)

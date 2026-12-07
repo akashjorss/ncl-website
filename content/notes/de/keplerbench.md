@@ -15,4 +15,4 @@ Die physikalische Struktur des Ellipsenmodells war vorgegeben. Das Ergebnis zeig
 
 Angenommen für den Workshop Machine Learning with Imperfect Scientific Models (Sim2Science) auf der Conference on Neural Information Processing Systems (NeurIPS) 2026.
 
-[Code](https://github.com/Neural-Continuity-Labs/keplerbench)
+[Publikation](https://openreview.net/forum?id=RdErwlc7jJ) · [Code](https://github.com/Neural-Continuity-Labs/keplerbench)
