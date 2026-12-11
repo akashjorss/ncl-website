@@ -5,6 +5,7 @@ Table 2 rows are checked against experiments/pilot/TABLE2.md. Curves come from d
   forecast.json  modern-orbit declination, times of Tycho's readings, and the 1594 forecasts (forecast.py)
   cutoffs.json   the same three models refitted with training ending 1588 to 1596 (forecast_cutoffs.py)
   orbits.json    modern-orbit positions of Mars and Earth, and the dates of Tycho's readings
+  results.json   the results table printed on the Sim2Science poster (11 Dec 2026)
 No Tycho declination value is embedded. Run: python3 build.py
 """
 import json, os, re
@@ -23,7 +24,7 @@ def md(label):
     return float(c[3].split()[0]), float(c[4].split()[0])
 
 ROWS = [  # key, label on the page, TABLE2.md label, headline model id (None: parse TABLE2.md)
-    ("ellipse", "Kepler's ellipse, physics supplied", "Ellipse fitted to Tycho", "kepler6"),
+    ("ellipse", "Kepler's ellipse, parametric form given", "Ellipse fitted to Tycho", "kepler6"),
     ("oracle", "True orbit, nothing fitted", "Oracle", "modern_unfitted"),
     ("gp", "Gaussian process, quasi-periodic kernel", "Flexible curve fit", "gp_quasiperiodic"),
     ("epicycles", "Epicycles, 25 terms", "Ptolemaic epicycles", "epicycle_K25_saturated"),
@@ -72,6 +73,26 @@ cut = {y: dict(first_index=c["first_index"], n_test=c["n_test"], held_out_median
 fc = {k: fc[k] for k in ("year", "truth_deg", "obs_year")}
 data = dict(table=table, facts=facts, forecast=fc, orbits=orb, transfer=transfer, cutoffs=cut)
 tpl = open(os.path.join(HERE, "template.html")).read()
+# Results section: the table printed on the Sim2Science poster (data/results.json). Its Tycho column is the pilot
+# table's held-out column, so the shared rows must agree.
+res = load(DATA, "results.json")
+TAU = res["discovered_below_arcmin"]
+PILOT_OF = {"Kepler ellipse": "ellipse", "Gaussian process": "gp", "Epicycles": "epicycles", "AI Feynman": "aif",
+            "Training mean": "const"}
+for r in res["rows"]:
+    if r["label"] in PILOT_OF:
+        assert abs(r["tycho_value"] - next(t["out"] for t in table if t["key"] == PILOT_OF[r["label"]])) < 0.01, r["label"]
+DOT = {"law": "law", "llm": "llm", "nn": "nn"}
+cells = []
+for r in res["rows"]:
+    ok_t = ' ok' if r["tycho_value"] < TAU else ''
+    ok_f = ' ok' if r["found"] else ''
+    cells.append('<tr class="%s"><td style="--c:var(--k-%s)">%s</td><td class="n%s">%s</td><td class="n%s">%d/%d</td>'
+                 '<td class="n">%s</td><td class="n">%s</td><td class="n">%s</td></tr>'
+                 % (r["kind"], DOT.get(r["kind"], "fit"), r["label"], ok_t, r["tycho"], ok_f, r["found"], r["n"],
+                    r["median"], r["flops"], r["tokens"]))
+assert tpl.count("<!--__RESULTS__-->") == 1 and tpl.count("<!--__TAU__-->") == 1
+tpl = tpl.replace("<!--__RESULTS__-->", "\n      ".join(cells)).replace("<!--__TAU__-->", "%g" % TAU)
 out = tpl.replace("/*__DATA__*/", "window.KB=" + json.dumps(data, separators=(",", ":")) + ";")
 gp = next(r for r in table if r["key"] == "gp")  # numbers typed into the static text must match the data
 og = re.search(r'og:description" content="([^"]*)"', tpl).group(1)

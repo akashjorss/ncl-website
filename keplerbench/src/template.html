@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Continuity Labs">
 <meta property="og:title" content="KeplerBench: can an AI do what Kepler did, with what Tycho saw?">
-<meta property="og:description" content="A benchmark that gives a learner Tycho Brahe's observations of Mars and asks for a law as general as Kepler's. A Gaussian process fits the record to 1.22 arcminutes and misses the following years by 829.">
+<meta property="og:description" content="A benchmark that gives a method Tycho Brahe's observations of Mars and asks for a law as general as Kepler's. A Gaussian process fits the record to 1.22 arcminutes and misses the following years by 829.">
 <meta property="og:url" content="https://neuralcontinuitylabs.com/keplerbench/">
 <meta property="og:image" content="https://neuralcontinuitylabs.com/keplerbench/og.png">
 <meta property="og:image:width" content="1200">
@@ -123,6 +123,29 @@
   .frame-fig{max-width:420px}
   .ref .copy{float:none;display:inline-block;margin:0 0 10px}
 }
+.lv{margin:0 0 18px;padding:0 0 0 1.4em;font-size:17px;line-height:1.8}
+.lv li{margin:0 0 6px;padding-left:.2em}
+.lv i{font-style:italic}
+:root{--k-law:#1f9e6e;--k-llm:#d23c3c;--k-nn:#3f7fe0;--k-fit:#9aa1ab;--k-rec:#f1e9dd}
+.lg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--muted);margin:22px 0 10px}
+.lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:0}
+.lg .sw:before{border-radius:2px;width:18px;background:var(--k-rec);border:1px solid #e2d6c4}
+.ev-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ev{border-collapse:collapse;width:100%;min-width:620px;font-size:15px;font-variant-numeric:tabular-nums}
+.ev th,.ev td{border-bottom:1px solid var(--line);text-align:left;padding:9px 10px 9px 0;white-space:nowrap}
+.ev thead th{font-weight:500;border-top:1px solid var(--line);vertical-align:bottom;line-height:1.3}
+.ev th span{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.ev .n{text-align:right}
+.ev td:first-child:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:1px}
+.ev tr.llm td{background:var(--k-rec)}
+.ev td.ok{color:var(--accent);font-weight:600}
+.sec .note{font-size:14px;line-height:1.6;color:var(--muted);margin-top:12px}
+.sec h3.sub{font:500 13px/1.6 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:40px 0 12px}
+.concl,.bl{list-style:none;margin:0;padding:0}
+.concl li,.bl li{position:relative;font-size:17px;line-height:1.7;margin:0 0 10px;padding-left:22px}
+.concl li:before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.bl li:before{content:"";position:absolute;left:2px;top:.78em;width:6px;height:2px;background:var(--muted)}
+@media (max-width:640px){.ev{font-size:14px;min-width:560px}.ev th:first-child,.ev td:first-child{position:sticky;left:0;z-index:1;background:var(--paper);padding-right:12px}.ev tr.llm td:first-child{background:var(--k-rec)}}
 </style>
 </head>
 <body>
@@ -140,11 +163,11 @@
   </div>
 
   <div class="pre">
-  <p class="kb-col kb-lead">Kepler found the laws of planetary motion in Tycho Brahe's naked-eye observations of Mars. KeplerBench gives a learner observations of the same kind and asks whether it can find a law as general as Kepler's. None of the baselines we have tested so far does.</p>
+  <p class="kb-col kb-lead">Kepler found the laws of planetary motion in Tycho Brahe's naked-eye observations of Mars. KeplerBench gives a method observations of the same kind and asks whether it can discover a law as general as Kepler's. No neural network, curve fit or symbolic regression that we tested discovers it. The best language-model agents do, but they also predict Mars without observations, which suggests recall.</p>
 
   <section class="sec" aria-labelledby="s-tycho">
     <h2 id="s-tycho">What Tycho saw</h2>
-    <p>Tycho Brahe measured the positions of the planets for about twenty years from the island of Hven, before the telescope existed. His instruments were read by eye, and his positions were good to an arcminute or two. An arcminute is one sixtieth of a degree, and the full Moon is about thirty arcminutes wide.</p>
+    <p>Tycho Brahe measured the angular positions of the planets for about twenty years from the island of Hven, before the telescope existed. His instruments were read by eye, and his positions were good to an arcminute or two. An arcminute is one sixtieth of a degree, and the full Moon is about thirty arcminutes wide.</p>
   </section>
 
   <section class="frame" aria-label="The same motion of Mars with the Earth at rest and with the Sun at rest">
@@ -158,18 +181,18 @@
   </section>
 
   <section class="sec after">
-    <p>Note that Kepler was not given the Sun-centred view and asked to fit an equation. Finding it was part of the discovery, so the benchmark withholds it as well. The learner receives only the time of each reading and the declination of Mars, which is how far north or south of the celestial equator the planet appears.</p>
+    <p>Tycho recorded only angular positions measured from a moving Earth. From these angles Kepler first had to reconstruct the position of Mars relative to the Sun. Finding that view was part of the discovery, so the benchmark withholds it as well. A method receives only the time of each observation and the declination of Mars, which is how far north or south of the celestial equator the planet appears. It receives no state variables such as heliocentric position and velocity, no orbital elements such as eccentricity, and no heliocentricity assumption. Previously proposed benchmarks such as AI Feynman already supply the state variables to the learner.</p>
   </section>
 
   <section class="sec" aria-labelledby="s-kepler">
     <h2 id="s-kepler">What Kepler did</h2>
-    <p>Astronomers before Kepler had described the planets with circles for about two thousand years, usually small circles carried on larger ones, called epicycles. Kepler started working on Tycho's Mars observations in 1600. His best model built from circles fitted the longitudes of Mars to two arcminutes. However, once he corrected it to agree with the latitudes, it missed Tycho's positions by eight. Tycho's observations were too good for such an error to be ignored, and Kepler wrote that these eight minutes "led the way to the reformation of all of astronomy".</p>
-    <p>He replaced the circle with an ellipse that has the Sun at one focus, and published it with the equal-area law in <i>Astronomia Nova</i> in 1609. In 1687 Newton derived Kepler's laws from one force that weakens with the square of the distance.</p>
+    <p>Astronomers before Kepler had described the planets with circles for about two thousand years, usually small circles carried on larger ones, called epicycles. Kepler started working on Tycho's Mars observations in 1600. His best model built from circles fitted the longitudes of Mars to two arcminutes. However, once he corrected it to agree with the latitudes, it missed Tycho's observations by eight. Tycho's observations were too good for such an error to be ignored, and Kepler wrote that these eight minutes "led the way to the reformation of all of astronomy".</p>
+    <p>He replaced the circle with an ellipse that has the Sun at one focus, and published it with the equal-area law in <i>Astronomia Nova</i> in 1609. In 1687 Newton explained Kepler's laws with the gravitational force.</p>
   </section>
 
   <section class="sec" aria-labelledby="s-test">
     <h2 id="s-test">Can an AI do the same?</h2>
-    <p>We start with a narrower question than discovery. Does fitting Tycho's record well say anything about predicting it later? We fit each model to Tycho's readings before a cutoff year and score its forecast on the readings after. The epicycles are the pre-Kepler construction, here with 25 terms, and the Gaussian process is a flexible curve fit that carries no physics. The ellipse is Kepler's form, which we supplied as a Sun-centred orbit for Mars with Earth's modern orbit.</p>
+    <p>We start with a narrower question than discovery. Does fitting Tycho's record well say anything about predicting it later? We fit each model to Tycho's observations before a cutoff year and score its forecast on the observations after. The epicycles are the pre-Kepler construction, here with 25 terms, and the Gaussian process is a flexible curve fit that carries no physics. The ellipse is Kepler's parametric form, which we supplied as a Sun-centred orbit for Mars with Earth's modern orbit.</p>
   </section>
   </div>
 </div>
@@ -177,39 +200,79 @@
 <section class="race" aria-label="Forecasts of Mars after the training years">
   <div class="race-inner">
     <div class="cut">
-      <span class="cl" id="cutLabel">Train on readings before</span>
+      <span class="cl" id="cutLabel">Train on observations before</span>
       <div class="yrs" role="group" aria-labelledby="cutLabel" id="cutYears"></div>
       <span class="st" id="cutStatus" aria-live="polite"></span>
     </div>
     <div id="race"></div>
     <div id="raceKey" class="race-key"></div>
     <p class="st st2" aria-hidden="true"></p>
-    <p class="race-cap">The pale line is the declination of Mars, computed from its modern orbit. Each number is the median error of a forecast against Tycho's readings after the cutoff, which are not drawn. The ticks mark when he observed.</p>
+    <p class="race-cap">The pale line is the declination of Mars, computed from its modern orbit. Each number is the median error of a forecast against Tycho's observations after the cutoff, which are not drawn. The ticks mark when he observed.</p>
   </div>
 </section>
 
 <div class="wrap">
   <section class="sec after">
-    <p>Before 1594, the Gaussian process fits Tycho's readings with a median error of <span data-n="gp.in"></span> arcminutes. On the readings held out from 1594 onwards, its median error is <span data-n="gp.out"></span> arcminutes, which is about <span data-n="gp.deg"></span> degrees. Thus a good fit to the past is not evidence that a model has found the law. The ellipse has a median error of <em data-n="ellipse.out"></em> arcminutes on the same readings. However, it did not discover its form, because we supplied it. The benchmark asks whether a system can find the form from the appearances, and none of the baselines here did.</p>
+    <p>Before 1594, the Gaussian process fits Tycho's observations with a median error of <span data-n="gp.in"></span> arcminutes. On the observations held out from 1594 onwards, its median error is <span data-n="gp.out"></span> arcminutes, which is about <span data-n="gp.deg"></span> degrees. Thus a good fit to the past is not evidence that a model has found the law. The ellipse has a median error of <em data-n="ellipse.out"></em> arcminutes on the same observations. However, it did not discover its parametric form, because we supplied it. The benchmark asks whether a method can discover the parametric form from the observations alone.</p>
     <p id="lesson"></p>
   </section>
 
   <section class="sec" aria-labelledby="s-why">
     <h2 id="s-why">Why Kepler before Einstein</h2>
-    <p>A recent position paper (<a href="https://proceedings.mlr.press/v306/zahavy26a.html">Zahavy, 2026</a>) asks whether a language model given what Einstein knew could have invented general relativity. We argue that Kepler is an earlier and simpler test. His evidence survives as a table of readings in Tycho's observation books, so a model can be scored on readings withheld from it. A language model may have read Kepler's laws as well, so KeplerBench includes simulated star systems with other masses, orbits and force laws, where a memorised inverse-square law is not enough.</p>
+    <p>A recent position paper (<a href="https://proceedings.mlr.press/v306/zahavy26a.html">Zahavy, 2026</a>) asks whether a language model given what Einstein knew could have invented general relativity. We argue that Kepler is an earlier and simpler test. His evidence survives as a table of observations in Tycho's books, so a model can be scored on observations withheld from it. A language model may have read Kepler's laws as well, so KeplerBench includes synthetic worlds with other masses, orbits and force laws, where a memorised inverse-square law is not enough.</p>
   </section>
 
-  <section class="sec ref" aria-labelledby="s-scores">
+  <section class="sec" aria-labelledby="s-scores">
     <h2 id="s-scores">What KeplerBench scores</h2>
-    <p>KeplerBench scores three levels of capability. The first is prediction of unseen observations of the same system. The second is a global law, which is frozen and then transferred to an unseen system from a few observations. The third is a local law, one reusable update rule that is rolled forward without the history.</p>
+    <p>A law can be an equation, a neural network or a program, so KeplerBench evaluates its predictions.</p>
+    <ol class="lv">
+      <li><i>Prediction</i> of later observations of the same system (the results below)</li>
+      <li><i>Global laws</i>, such as trajectory shapes and conservation laws, that also hold for new systems</li>
+      <li><i>Local laws</i>, such as Newton's, that predict from the present state alone</li>
+    </ol>
     <p>Every entry is also rerun on data shuffled in time. It earns credit only if the real data lower its error by more than the noise floor, which is 2 arcminutes for Tycho, so an entry that has memorised where Mars was earns none.</p>
+  </section>
 
-    <p class="section-label">Pilot results for the 1594 cutoff. Median absolute error in arcminutes</p>
+  <section class="sec" aria-labelledby="s-worlds">
+    <h2 id="s-worlds">Synthetic worlds</h2>
+    <p>Each world has a star, a planet and an observer that orbits the star like Earth. Inverse-square worlds follow Newton's 1/r&sup2; gravity, so orbits are ellipses. Counterfactual worlds have 1/r<sup>p</sup> gravity with a hidden p, so orbits are not ellipses. Each family has 5,000 training and 50 test worlds.</p>
+    <p>In these worlds a method gets the observation epochs and the observer-centred angular positions of the planet and of the star. As with Tycho's Mars, it gets no state variables, no orbital elements and no heliocentricity assumption.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="s-results">
+    <h2 id="s-results">Results</h2>
+    <p>Methods either discover the law or err by hundreds of arcminutes. A law counts as discovered when its median error on the later observations is below <!--__TAU__--> arcminutes.</p>
+    <div class="lg" aria-hidden="true"><span style="--c:var(--k-law)">parametric form given</span><span style="--c:var(--k-llm)">LLM agent</span><span style="--c:var(--k-nn)">neural network</span><span style="--c:var(--k-fit)">curve fit or baseline</span><span class="sw">recall suspected</span></div>
+    <div class="ev-wrap"><table class="ev">
+      <thead><tr><th>Method</th><th class="n">Tycho's Mars<span>arcmin</span></th><th class="n">All worlds<span>laws discovered</span></th><th class="n">All worlds<span>median, arcmin</span></th><th class="n">FLOPs</th><th class="n">Tokens</th></tr></thead>
+      <tbody><!--__RESULTS__--></tbody>
+    </table></div>
+    <p class="note">All worlds are the 100 test worlds and Tycho's Mars. LLM agents ran on 11 of them. ~ unofficial estimate.</p>
+
+    <h3 class="sub">Conclusions</h3>
+    <ul class="concl">
+      <li style="--c:var(--k-law)">Fitting a given parametric form is easy but discovering the right parametric form is hard.</li>
+      <li style="--c:var(--k-nn)">No neural network discovers the law, whether pretrained or trained on thousands of synthetic worlds.</li>
+      <li style="--c:var(--k-fit)">Curve fits and epicycles fit the training observations but do not extrapolate.</li>
+      <li style="--c:var(--k-fit)">Symbolic regression on raw angles discovers no law.</li>
+      <li style="--c:var(--k-llm)">The best LLM agents discover the law on every task they ran but also predict Mars without observations, which suggests recall.</li>
+    </ul>
+
+    <h3 class="sub">Limitations and future work</h3>
+    <ul class="bl">
+      <li>We cannot yet separate recall from reasoning in language models.</li>
+      <li>Isolate memory and intelligence using mechanistic interpretability and machine unlearning for testing SOTA LLMs on historic scientific benchmarks.</li>
+      <li>Extend benchmark to other scientific discoveries.</li>
+    </ul>
+  </section>
+
+  <section class="sec ref" aria-labelledby="cite">
+    <p class="section-label">Pilot results on Tycho's Mars for the 1594 cutoff. Median absolute error in arcminutes</p>
     <table>
       <thead><tr><th>Model</th><th class="n">Before 1594</th><th class="n">Held out</th></tr></thead>
       <tbody id="pilotRows"></tbody>
     </table>
-    <p class="note">Tycho's record is reduced to 340 epochs, with <span data-n="train"></span> before 1594 for training and <span data-n="test"></span> held out. Every row is scored against Tycho's readings, so an ellipse fitted to them can beat the true orbit, which is not fitted at all. These numbers come from the corrected reduction in version 0.3.1 and replace Table 2 as printed in the workshop paper.</p>
+    <p class="note">Tycho's 923 observations of Mars are reduced to 340 epochs, with <span data-n="train"></span> before 1594 for training and <span data-n="test"></span> held out. Every row is scored against Tycho's observations, so an ellipse fitted to them can beat the true orbit, which is not fitted at all. These numbers come from the corrected reduction in version 0.3.1 and replace Table 2 as printed in the workshop paper.</p>
 
     <p class="section-label" id="cite">BibTeX</p>
     <button class="copy" type="button" id="copyBib">Copy</button>
@@ -255,7 +318,7 @@ var F = KB.forecast, Y = F.year, T = F.truth_deg, C = KB.cutoffs, YEARS = Object
 var PAPER = 1594, cut = PAPER, qc = /[?&]cut=(\d{4})/.exec(location.search); if (qc && C[qc[1]]) cut = +qc[1];
 var COL = {truth:"#cfe0d6", ellipse:"#5fbf95", epicycles:"#9aa8b0", gp:"#c9a26b"};
 var TXT = {truth:"#cfe0d6", ellipse:"#5fbf95", epicycles:"#b3c0c7", gp:"#d9b783"};
-var NAME = {ellipse:"Ellipse, physics supplied", epicycles:"Epicycles, 25 terms", gp:"Gaussian process"};
+var NAME = {ellipse:"Ellipse, parametric form given", epicycles:"Epicycles, 25 terms", gp:"Gaussian process"};
 var ORDER = ["gp", "epicycles", "ellipse"];
 var host = document.getElementById("race"), key = document.getElementById("raceKey"), anim = null, G = null, io = null;
 
@@ -332,7 +395,7 @@ function intro(){
 }
 var yrs = document.getElementById("cutYears");
 YEARS.forEach(function(y){ var bt = document.createElement("button"); bt.type = "button"; bt.textContent = y; bt.setAttribute("aria-pressed", y === cut);
-  bt.setAttribute("aria-label", "Train on readings before " + y);
+  bt.setAttribute("aria-label", "Train on observations before " + y);
   bt.onclick = function(){ if (anim) cancelAnimationFrame(anim); if (io) { io.disconnect(); io = null; } cut = y; yrs.querySelectorAll("button").forEach(function(o){ o.setAttribute("aria-pressed", +o.textContent === y); });
     G.fc.style.opacity = 0; show(1); requestAnimationFrame(function(){ G.fc.style.opacity = 1; }); };
   yrs.appendChild(bt); });
@@ -366,7 +429,7 @@ function drawFrame(){
   if (lam > .9 || lam < .1) ctx.fillText(lam > .5 ? "EARTH" : "SUN", cx + 7, cy - 6);
   if (lam < .15) { ctx.globalAlpha = 1 - lam / .15; var rm = 1.52 * k, re = k * (1 - lam); ctx.fillText("MARS", cx + rm * .72 + 6, cy - rm * .72); ctx.fillText("EARTH", cx + re * .72 + 6, cy - re * .72); ctx.globalAlpha = 1; }
 }
-function setLam(v){ lam = v; drawFrame(); vSun.textContent = lam < .05 ? "The Sun-centred view. The ellipse baseline was given it, and no other baseline found it." : lam > .95 ? "The view from a fixed Earth, where Tycho observed." : ""; }
+function setLam(v){ lam = v; drawFrame(); vSun.textContent = lam < .05 ? "The Sun-centred view, which the benchmark withholds." : lam > .95 ? "The view from a fixed Earth, where Tycho observed." : ""; }
 vp.addEventListener("input", function(){ setLam(1 - vp.value / 1000); vp.setAttribute("aria-valuetext", vp.value < 50 ? "Earth at rest" : vp.value > 950 ? "Sun at rest" : "between Earth and Sun"); });
 if (/[?&]sun\b/.test(location.search)) vp.value = 1000;
 setLam(1 - vp.value / 1000); addEventListener("resize", drawFrame);
