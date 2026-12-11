@@ -6,6 +6,7 @@ Table 2 rows are checked against experiments/pilot/TABLE2.md. Curves come from d
   cutoffs.json   the same three models refitted with training ending 1588 to 1596 (forecast_cutoffs.py)
   orbits.json    modern-orbit positions of Mars and Earth, and the dates of Tycho's readings
   results.json   the results table printed on the Sim2Science poster (11 Dec 2026)
+../results.svg is the poster's results figure, a static file beside index.html.
 No Tycho declination value is embedded. Run: python3 build.py
 """
 import json, os, re
@@ -30,7 +31,7 @@ ROWS = [  # key, label on the page, TABLE2.md label, headline model id (None: pa
     ("epicycles", "Epicycles, 25 terms", "Ptolemaic epicycles", "epicycle_K25_saturated"),
     ("sine", "Sine waves (ridge)", "Sine-wave fit", None),
     ("aif", "Symbolic regression (AI Feynman)", "Symbolic regression", None),
-    ("const", "Constant", "Constant", "control_mean"),
+    ("const", "Training mean", "Constant", "control_mean"),
 ]
 head = {r["model"]: r for r in pilot["headline"]["table"]}
 table = []
