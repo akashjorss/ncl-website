@@ -52,11 +52,11 @@
 canvas.sq{display:block;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
 .two canvas.sq{max-width:400px}
-.ctl{display:flex;align-items:center;gap:12px;max-width:560px;margin:14px auto 2px;font:500 14px/1.3 var(--sans);color:var(--ink)}
-.ctl label{min-width:92px}
-.ctl sup{line-height:0}
-.ctl input[type=range]{flex:1;min-width:0;height:30px;margin:0;accent-color:var(--accent);cursor:pointer}
-.ctl button,.tabs button{font:500 14px/1 var(--sans);color:var(--ink);background:none;border:1px solid var(--ink);border-radius:999px;padding:8px 15px;cursor:pointer}
+.kctl{display:flex;align-items:center;gap:12px;max-width:560px;margin:14px auto 2px;font:500 14px/1.3 var(--sans);color:var(--ink)}
+.kctl label{min-width:92px}
+.kctl sup{line-height:0}
+.kctl input[type=range]{flex:1;min-width:0;height:30px;margin:0;accent-color:var(--accent);cursor:pointer}
+.kctl button,.tabs button{font:500 14px/1 var(--sans);color:var(--ink);background:none;border:1px solid var(--ink);border-radius:999px;padding:8px 15px;cursor:pointer}
 .tabs{display:flex;gap:8px;justify-content:center;margin:0 0 12px}
 .tabs[hidden]{display:none}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -154,7 +154,7 @@ canvas.sq{display:block;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
     <p>Ptolemy, around 150 AD, and Copernicus, in 1543, thought that planetary orbits were circular. From 1582 to 1600 Tycho Brahe measured the angular positions of Mars. In 1609 Kepler proposed, from Tycho's observations, that Mars follows an elliptical orbit. In 1687 Newton explained Kepler's laws with the gravitational force.</p>
     <p>KeplerBench asks whether an AI method can make the same discovery. It gives the method observations of the kind Tycho recorded and tests whether the method discovers the law behind them.</p>
 
-    <h2>Three features of the discovery</h2>
+    <h2>Kepler's discovery</h2>
     <p>Three features of Kepler's discovery shape the benchmark.</p>
     <p>The first is the small number of observations. Tycho's records hold 923 observations of the declination of Mars, which is the angle of the planet north or south of the celestial equator. KeplerBench gives a method the observations up to 1593 and tests it on the rest.</p>
     <p>The second is the break with an accepted assumption. Kepler's best circular model differed from Tycho's observations by up to 8 arcmin. An arcminute (arcmin) is one sixtieth of a degree, and the full Moon is about 30 arcmin wide. Kepler trusted the observations over the 2,000-year-old assumption of circular orbits and adopted an ellipse. A language model of today has most likely read Kepler's laws, so Mars alone cannot test this step. KeplerBench therefore includes counterfactual worlds with gravity other than 1/r<sup>2</sup>, which test discovery of an unfamiliar law.</p>
@@ -165,7 +165,7 @@ canvas.sq{display:block;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
         <div class="live">
           <p class="ft" id="vwTitle" aria-live="polite">Seen from Earth, Mars traces retrograde loops</p>
           <canvas id="vwCanvas" class="sq" role="img" aria-label="The path of Mars, drawn from a viewpoint that the slider moves from Earth to the Sun. Seen from Earth, Mars traces retrograde loops. Seen from the Sun, Mars follows an ellipse."></canvas>
-          <div class="ctl"><button type="button" id="vwPlay">Play</button><span>Earth</span><input type="range" id="vp" min="0" max="1000" value="0" aria-label="Viewpoint, from Earth to the Sun"><span>Sun</span></div>
+          <div class="kctl"><button type="button" id="vwPlay">Play</button><span>Earth</span><input type="range" id="vp" min="0" max="1000" value="0" aria-label="Viewpoint, from Earth to the Sun"><span>Sun</span></div>
         </div>
         <noscript><img src="hero.svg" width="850" height="334" alt="Seen from Earth, Mars traces retrograde loops. Seen from the Sun, Mars follows an ellipse."></noscript>
       </div>
@@ -185,9 +185,9 @@ canvas.sq{display:block;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
             <div><p class="ft2">The world, which a method doesn't get</p><canvas id="wOrbit" class="sq" role="img" aria-label="A star at the centre, the orbit of the observer around it and the orbit of the planet. The planet's orbit is an ellipse when p is 2 and is not an ellipse otherwise."></canvas></div>
             <div><p class="ft2">The angular positions, which a method gets</p><canvas id="wAngle" class="sq" role="img" aria-label="Angular positions of the planet and of the star over time, as measured by the observer. The earlier observations are given and the later ones are to be predicted."></canvas></div>
           </div>
-          <div class="ctl"><label for="pExp">Gravity 1/r<sup>p</sup></label><input type="range" id="pExp" min="1.8" max="2.2" step="0.01" value="2"></div>
+          <div class="kctl"><label for="pExp">Gravity 1/r<sup>p</sup></label><input type="range" id="pExp" min="1.8" max="2.2" step="0.01" value="2"></div>
           <p class="pout" id="pOut" aria-live="polite"></p>
-          <div class="ctl"><label for="tPos">Time</label><input type="range" id="tPos" min="0" max="100" step="1" value="0"></div>
+          <div class="kctl"><label for="tPos">Time</label><input type="range" id="tPos" min="0" max="100" step="1" value="0"></div>
         </div>
         <noscript><p class="pout">This figure needs JavaScript.</p></noscript>
       </div>
@@ -221,7 +221,7 @@ canvas.sq{display:block;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
     <p>The results on this page are for the first level. We say that a method discovers the law of a world when its prediction error on the later observations is below 5 arcmin.</p>
 
     <h2 id="s-results">Results</h2>
-    <p>We ran 15 methods on the 100 test worlds and on Tycho's Mars. Two of them are given the parametric form of the law, which is the law with its constants left free, and only fit the constants. The Kepler ellipse fits an elliptical orbit, and the force law fit fits 1/r<sup>p</sup> gravity with p left free. The other methods have to discover the parametric form themselves. They are LLM agents, which write and run code to make their predictions, neural networks, curve fits and a symbolic regression method.</p>
+    <p>We tested 15 methods. Two of them are given the parametric form of the law, which is the law with its constants left free, and only fit the constants. The Kepler ellipse fits an elliptical orbit, and the force law fit fits 1/r<sup>p</sup> gravity with p left free. The other methods have to discover the parametric form themselves. They are LLM agents, which write and run code to make their predictions, neural networks, curve fits and a symbolic regression method.</p>
 
     <figure class="wide ifig">
       <div class="plate">
@@ -348,6 +348,7 @@ function onResize(fn){ var t; addEventListener("resize", function(){ clearTimeou
   vp.addEventListener("input", function(){ cancelAnimationFrame(raf); set(+vp.value, true); });
   play.addEventListener("click", run);
   var q = qp("vp"); set(q === null ? 0 : q); onResize(draw);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
   if (q === null && !reduce && "IntersectionObserver" in window) { var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { io.disconnect(); setTimeout(run, 500); } }, {threshold:.6}); io.observe(cv); }
 })();
 
@@ -403,6 +404,7 @@ function onResize(fn){ var t; addEventListener("resize", function(){ clearTimeou
   pIn.addEventListener("input", function(){ setP(+pIn.value); }); tIn.addEventListener("input", function(){ setT(+tIn.value); });
   var qt = qp("t"); ti = qt === null ? Math.round(.34 * n) : Math.round(qt * (n - 1)); tIn.value = ti;
   var qv = qp("p"); setP(qv === null ? 2 : qv); onResize(draw);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
   if (/[?&]selftest\b/.test(Q)) { var out = []; [2, 1.7, 2.3].forEach(function(v){ var a = orbit(init(W.R, W.e, W.ph), v); out.push([v, a[2 * 100], a[2 * 100 + 1], a[2 * (n - 1)], a[2 * (n - 1) + 1]].map(function(z){ return z.toFixed(6); }).join(" ")); }); document.title = "SELFTEST " + out.join(" | "); }
 })();
 
