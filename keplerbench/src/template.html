@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KeplerBench: Can AI discover planetary laws of motion? | Neural Continuity Labs</title>
-<meta name="description" content="KeplerBench: Can AI discover planetary laws of motion? A benchmark that gives a method Tycho Brahe's observations of Mars and tests whether it discovers the law. NeurIPS 2026 Sim2Science workshop.">
+<meta name="description" content="KeplerBench: Can AI discover planetary laws of motion? A benchmark that gives an AI method Tycho Brahe's observations of Mars, and synthetic worlds with other laws of gravity, and tests whether it discovers the law. NeurIPS 2026 Sim2Science workshop.">
 <meta name="theme-color" content="#EDF2ED">
 <link rel="canonical" href="https://neuralcontinuitylabs.com/keplerbench/">
 <meta property="og:type" content="website">
@@ -21,78 +21,78 @@
 <link rel="stylesheet" href="/styles.css">
 <style>
 :root{--k-law:#1f9e6e;--k-llm:#d23c3c;--k-nn:#3f7fe0;--k-fit:#9aa1ab;--k-rec:#f1e9dd}
-.kb{padding:34px 0 96px}
-.kb-head .metadata{color:var(--muted);margin:0 0 8px}
-.kb-head h1{font-size:clamp(56px,8vw,112px);line-height:.98;letter-spacing:-.04em;margin:0;padding:0}
-.kb-sub{font:italic 400 clamp(26px,3.4vw,46px)/1.15 var(--serif);letter-spacing:-.015em;margin:8px 0 0}
-.kb-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 28px;margin:20px 0 0;font-size:16px}
-.kb-by,.kb-links{margin-top:0;margin-bottom:0}
+.article.kb{padding:40px 0 96px}
+.kb .article-head{margin:0 0 38px}
+.kb .article-head .metadata{margin:0 0 14px}
+.kb h1{font-size:clamp(52px,7vw,84px);line-height:1;letter-spacing:-.04em;margin:0;padding:0}
+.kb-sub{font:italic 400 clamp(24px,3vw,32px)/1.2 var(--serif);letter-spacing:-.015em;margin:12px 0 0}
+.kb-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;margin:26px 0 0;padding-top:12px;border-top:1px solid var(--ink);font-size:15px}
+.kb-by,.kb-links{margin:0}
 .kb-by span{color:var(--muted)}
-.kb-links{display:flex;gap:4px;margin-right:-10px}
-.kb-links a{text-decoration:underline;text-underline-offset:5px;padding:8px 10px}
+.kb-links{display:flex;gap:2px;margin-right:-8px}
+.kb-links a{text-decoration:underline;text-underline-offset:5px;padding:6px 8px}
 
-.tl{list-style:none;margin:26px 0 0;padding:22px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 40px;position:relative;border-top:1px solid var(--ink)}
-.tl:before{content:"";position:absolute;left:0;right:0;top:53px;height:1px;background:var(--line)}
-.tl li{position:relative;padding-top:48px}
-.tl .yr{position:absolute;top:0;left:0;font:13px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-.tl li:before{content:"";position:absolute;top:25px;left:0;width:13px;height:13px;border-radius:50%;background:var(--muted)}
-.tl li.key:before{background:var(--accent);box-shadow:0 0 0 4px rgba(40,106,82,.18)}
-.tl li.key .yr{color:var(--ink)}
-.tl b{display:block;font:600 19px/1.3 var(--sans);margin:0 0 4px}
-.tl p{font-size:16px;line-height:1.5;margin:0;color:var(--muted)}
-
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 44px}
-.span2{grid-column:span 2;min-width:0}
-.story{margin-top:44px}
-.story>div{border-top:2px solid var(--accent);padding-top:14px;display:flex;flex-direction:column}
-.story h2{font:400 clamp(27px,2.6vw,34px)/1.15 var(--serif);letter-spacing:-.02em;margin:0 0 10px}
-.story p,.mid p{font-size:17px;line-height:1.55;margin:0 0 14px}
-.story p.kbl{margin:auto 0 0;border-left:3px solid var(--accent);padding:2px 0 2px 14px;font-weight:600;line-height:1.45}
-.story>div>p:not(.kbl){margin-bottom:22px}
-.mid{margin-top:30px}
+.kb .prose sup{line-height:0}
+.kb .prose h2{margin-top:52px}
+.prose figure.wide{width:min(1040px,calc(100vw - 112px));margin:42px 0 42px 50%;transform:translateX(-50%)}
+.prose figure.wide.mid{width:min(880px,calc(100vw - 112px))}
 .plate{background:#fff;border:1px solid var(--line);padding:16px 18px}
 .plate img{display:block;width:100%;height:auto}
-.kb p.cap{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;margin:10px 0 0}
-.kb h3{font:600 21px/1.3 var(--sans);letter-spacing:0;margin:0 0 8px}
-.box{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}
-.lv{list-style:none;counter-reset:lv;margin:4px 0 0;padding:0}
-.lv li{counter-increment:lv;position:relative;padding-left:36px;margin:0 0 8px;font-size:17px;line-height:1.55}
-.lv li:before{content:counter(lv);position:absolute;left:0;top:.12em;width:23px;height:23px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%;font:600 12px/20px var(--sans);text-align:center}
-.sees ul{list-style:none;margin:0 0 18px;padding:0}
-.sees li{position:relative;font-size:17px;line-height:1.5;margin:0 0 6px;padding-left:26px}
+.prose figure.wide figcaption{max-width:700px;margin:12px auto 0}
+.fig-wrap,.ev-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fig-wrap img{min-width:640px}
+.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:14px;line-height:1.5;color:var(--muted);margin:14px 0 0}
+.lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
+.lg .sw:before{border-radius:2px;width:18px;background:var(--k-rec);border:1px solid #e2d6c4}
+
+.ifig .live{display:none}
+.js .ifig .live{display:block}
+.prose .ft{font:600 clamp(17px,2.3vw,22px)/1.25 var(--sans);color:#1b2230;text-align:center;margin:2px 0 8px;min-height:2.5em;display:flex;align-items:center;justify-content:center}
+.prose .ft2{font:600 15px/1.3 var(--sans);color:#1b2230;text-align:center;margin:0 0 8px;min-height:2.6em;display:flex;align-items:flex-end;justify-content:center}
+canvas.sq{display:block;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.two canvas.sq{max-width:400px}
+.ctl{display:flex;align-items:center;gap:12px;max-width:560px;margin:14px auto 2px;font:500 14px/1.3 var(--sans);color:var(--ink)}
+.ctl label{min-width:92px}
+.ctl sup{line-height:0}
+.ctl input[type=range]{flex:1;min-width:0;height:30px;margin:0;accent-color:var(--accent);cursor:pointer}
+.ctl button,.tabs button{font:500 14px/1 var(--sans);color:var(--ink);background:none;border:1px solid var(--ink);border-radius:999px;padding:8px 15px;cursor:pointer}
+.tabs{display:flex;gap:8px;justify-content:center;margin:0 0 12px}
+.tabs[hidden]{display:none}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.prose .pout{font:500 14px/1.4 var(--sans);color:var(--muted);text-align:center;margin:0 0 4px;min-height:1.4em}
+.prose .readout{font-size:15px;line-height:1.5;color:var(--ink);margin:10px 0 0;min-height:3em}
+.readout b{font-weight:700}
+#strip svg{display:block;width:100%;height:auto;font-family:var(--sans);touch-action:pan-y}
+#strip .st{font-size:17px;font-weight:700;fill:#1b2230}
+#strip .sf{font-size:13px;font-weight:700;fill:#1f9e6e}
+#strip .sn{font-size:13px;font-weight:700;fill:#6f7786}
+#strip .sa{font-size:12px;fill:#6f7786}
+#strip .sl{font-size:14px;fill:#1b2230}
+#strip .sc{font-size:13px;fill:#1b2230;font-variant-numeric:tabular-nums}
+#strip .row{cursor:pointer;outline:none;transition:opacity .15s}
+#strip.dim .row:not(.on){opacity:.18}
+#strip .row.on .sl{font-weight:700}
+#strip .row:focus-visible .sl{text-decoration:underline}
+
+.sees{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin:30px 0 34px;padding:20px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.prose .sees h3{font:600 17px/1.4 var(--sans);letter-spacing:0;margin:0 0 10px}
+.prose .sees ul{list-style:none;margin:0 0 12px;padding:0}
+.prose .sees li{position:relative;font-size:16px;line-height:1.5;margin:0 0 8px;padding-left:26px}
 .sees li:before{position:absolute;left:0;top:0;font-weight:700}
 .sees .yes li:before{content:"\2713";color:var(--k-law)}
 .sees .no li:before{content:"\00d7";color:var(--muted)}
-.bl{list-style:none;margin:0;padding:0}
-.bl li{position:relative;font-size:17px;line-height:1.5;margin:0 0 8px;padding-left:20px}
-.bl li:before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--ink)}
-.bl sup{line-height:0}
 
-.results{margin-top:44px;border-top:1px solid var(--ink);padding-top:20px}
-.results h2{font:700 30px/1.25 var(--sans);letter-spacing:-.01em;margin:0 0 18px}
-.results h2 small{font-weight:400;font-size:.8em;margin-left:.25em}
-.fig-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.fig-wrap img{min-width:640px}
-.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:14px;color:var(--muted);margin:14px 0 10px}
-.lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
-.lg .sw:before{border-radius:2px;width:18px;background:var(--k-rec);border:1px solid #e2d6c4}
-.ev-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.ev{border-collapse:collapse;width:100%;min-width:620px;font-size:16px;font-variant-numeric:tabular-nums}
-.ev th,.ev td{border-bottom:1px solid var(--line);text-align:left;padding:7px 10px 7px 0;white-space:nowrap}
-.ev thead th{font-weight:600;border-bottom:1.5px solid var(--ink);vertical-align:bottom;line-height:1.3}
-.ev th span{display:block;font-weight:400;color:var(--muted);font-size:13px}
-.ev .n{text-align:right}
+.prose table.ev{border-collapse:collapse;width:100%;min-width:620px;margin:0;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+.prose .ev th,.prose .ev td{border-bottom:1px solid var(--line);text-align:left;padding:7px 10px 7px 0;white-space:nowrap;vertical-align:baseline}
+.prose .ev thead th{font-weight:600;border-top:0;border-bottom:1.5px solid var(--ink);vertical-align:bottom;line-height:1.3}
+.prose .ev th span{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.prose .ev .n{text-align:right}
 .ev td:first-child:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:1px}
-.ev tr.llm td{background:var(--k-rec)}
-.ev td.ok{color:var(--k-law);font-weight:700}
-.side h3{margin-top:6px}
-.side h3+ul{margin-bottom:30px}
-.concl{list-style:none;margin:0;padding:0}
-.concl li{position:relative;font-size:18px;line-height:1.45;margin:0 0 12px;padding-left:22px}
-.concl li:before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--c)}
-.side .bl li{font-size:18px;line-height:1.45;margin-bottom:12px}
+.prose .ev tr.llm td{background:var(--k-rec)}
+.prose .ev td.ok{color:var(--k-law);font-weight:700}
 
-.cite{margin-top:56px;border-top:1px solid var(--line);padding-top:8px;max-width:820px}
+.cite{margin-top:56px;border-top:1px solid var(--line);padding-top:8px}
 .cite .section-label{color:var(--muted);margin:26px 0 12px;font-size:12px}
 .cite pre{font:12.5px/1.7 var(--mono);padding:20px 22px;background:#e4ebe5;overflow:auto;margin:0}
 .cite .copy{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:5px;font-size:15px;float:right;margin-top:-34px}
@@ -101,36 +101,37 @@
 
 .og-only{display:none}
 .og body{background:#fff}
-.og .top,.og footer,.og .skip,.og .kb>*:not(.kb-head):not(.og-only),.og .kb-meta{display:none}
+.og .top,.og footer,.og .skip,.og .prose,.og .cite,.og .kb-meta{display:none}
 .og .wrap{width:auto;margin:0 56px}
-.og .kb{padding:44px 0 0}
-.og .kb-head h1{font-size:104px}
-.og .kb-sub{font-size:40px}
+.og .article.kb{max-width:none;padding:44px 0 0}
+.og .kb h1{font-size:104px}
+.og .kb-sub{font-size:40px;margin-top:8px}
 .og .og-only{display:block;width:800px;margin:20px auto 0}
 .og .og-only img{display:block;width:100%}
 
-@media (max-width:980px){
-  .g3{grid-template-columns:1fr;gap:28px 0}
-  .span2{grid-column:auto}
-  .tl{grid-template-columns:1fr;gap:20px 0;padding:22px 0 0 26px;border-top:1px solid var(--ink)}
-  .tl:before{left:6px;right:auto;top:30px;bottom:8px;width:1px;height:auto}
-  .tl li{padding-top:0}
-  .tl .yr{position:static;display:block}
-  .tl li:before{top:5px;left:-26px}
-  .story p.kbl{margin-top:0}
-  .story>div>p:not(.kbl){margin-bottom:14px}
-  .side{margin-top:8px}
+@media (max-width:840px){
+  .prose figure.wide,.prose figure.wide.mid{width:100%;margin-left:0;transform:none}
 }
 @media (max-width:760px){
   .top .nav{display:none}
   .top .wrap{min-height:0;padding:16px 0 12px}
-  .kb{padding-top:20px}
-  .kb-meta{font-size:14px;display:block}
-  .kb-links{margin:4px 0 0 -10px}
-  .results h2 small{display:block;margin:4px 0 0}
+  .article.kb{padding-top:22px}
+  .kb-meta{display:block;font-size:14px}
+  .kb-links{margin:4px 0 0 -8px}
   .cite .copy{float:none;display:inline-block;margin:0 0 10px}
 }
-@media (max-width:640px){.ev{font-size:14px;min-width:560px}.ev th:first-child,.ev td:first-child{position:sticky;left:0;z-index:1;background:var(--paper);padding-right:12px}.ev tr.llm td:first-child{background:var(--k-rec)}}
+@media (max-width:640px){
+  .sees{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .two #wAngle{aspect-ratio:3/2}
+  .prose .ft2{min-height:0}
+  .prose .readout{min-height:6em}
+  .plate{padding:14px 12px}
+  .tabs button{font-size:13px;padding:8px 12px}
+  .prose table.ev{font-size:14px;min-width:560px}
+  .prose .ev th:first-child,.prose .ev td:first-child{position:sticky;left:0;z-index:1;background:var(--paper);padding-right:12px}
+  .prose .ev tr.llm td:first-child{background:var(--k-rec)}
+}
 </style>
 </head>
 <body>
@@ -138,97 +139,122 @@
 <header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Neural Continuity Labs home"><span class="mark" aria-hidden="true">NCL</span><span class="brand-text">Neural Continuity<br>Labs</span></a><nav class="nav" aria-label="Main navigation"><a href="/notes/">Notes from the Lab</a><a href="/research.html">Research</a><a href="/contact.html">Contact</a></nav></div></header>
 
 <main id="main">
-<div class="wrap kb">
-  <div class="kb-head">
+<div class="wrap">
+<article class="article kb">
+  <header class="article-head">
     <p class="metadata">NeurIPS 2026 &middot; Sim2Science workshop</p>
     <h1>KeplerBench</h1>
     <p class="kb-sub">Can AI discover planetary laws of motion?</p>
     <div class="kb-meta"><p class="kb-by">Akash Malhotra <span>&middot; Neural Continuity Labs, Inria-Saclay</span></p>
     <p class="kb-links"><a href="https://openreview.net/forum?id=RdErwlc7jJ">Paper</a><a href="https://neurips.cc/virtual/2026/loc/paris/workshop/137629">NeurIPS</a><a href="https://github.com/Neural-Continuity-Labs/keplerbench">Code</a><a href="#cite">BibTeX</a></p></div>
-  </div>
+  </header>
   <div class="og-only" aria-hidden="true"><img src="hero.svg" alt="" loading="lazy"></div>
 
-  <ol class="tl" aria-label="Timeline">
-    <li><span class="yr">150 AD to 1543</span><b>Circles</b><p>Ptolemy and Copernicus thought that planetary orbits were circular.</p></li>
-    <li><span class="yr">1582 to 1600</span><b>Tycho Brahe</b><p>Measures the angular positions of Mars for 18 years.</p></li>
-    <li class="key"><span class="yr">1609</span><b>Kepler</b><p>Proposes that Mars follows an elliptical orbit.</p></li>
-    <li><span class="yr">1687</span><b>Newton</b><p>Explains Kepler's laws with the gravitational force.</p></li>
-  </ol>
+  <div class="prose">
+    <p>Ptolemy, around 150 AD, and Copernicus, in 1543, thought that planetary orbits were circular. From 1582 to 1600 Tycho Brahe measured the angular positions of Mars. In 1609 Kepler proposed, from Tycho's observations, that Mars follows an elliptical orbit. In 1687 Newton explained Kepler's laws with the gravitational force.</p>
+    <p>KeplerBench asks whether an AI method can make the same discovery. It gives the method observations of the kind Tycho recorded and tests whether the method discovers the law behind them.</p>
 
-  <div class="g3 story">
-    <div><h2>923 observations</h2><p>Tycho's records hold 923 observations of the declination of Mars.</p><p class="kbl">KeplerBench gives a method the observations up to 1593 and tests it on the rest.</p></div>
-    <div><h2>Circles to ellipse</h2><p>Kepler's best circular model differed from Tycho's observations by up to 8 arcmin. He trusted the observations over the 2,000-year-old assumption of circular orbits and adopted an ellipse.</p><p class="kbl">Counterfactual worlds with gravity other than 1/r&sup2; test discovery of an unfamiliar law.</p></div>
-    <div><h2>Correct state variables</h2><p>Tycho recorded only angular positions measured from a moving Earth. From these angles Kepler first had to reconstruct the position of Mars relative to the Sun.</p><p class="kbl">Previously proposed benchmarks such as AI Feynman already supply the state variables to the learner.</p></div>
-  </div>
+    <h2>Three features of the discovery</h2>
+    <p>Three features of Kepler's discovery shape the benchmark.</p>
+    <p>The first is the small number of observations. Tycho's records hold 923 observations of the declination of Mars, which is the angle of the planet north or south of the celestial equator. KeplerBench gives a method the observations up to 1593 and tests it on the rest.</p>
+    <p>The second is the break with an accepted assumption. Kepler's best circular model differed from Tycho's observations by up to 8 arcmin. An arcminute (arcmin) is one sixtieth of a degree, and the full Moon is about 30 arcmin wide. Kepler trusted the observations over the 2,000-year-old assumption of circular orbits and adopted an ellipse. A language model of today has most likely read Kepler's laws, so Mars alone cannot test this step. KeplerBench therefore includes counterfactual worlds with gravity other than 1/r<sup>2</sup>, which test discovery of an unfamiliar law.</p>
+    <p>The third is the choice of state variables. State variables are the quantities in which a law is written, such as the position and velocity of a planet relative to the Sun. Tycho recorded only angular positions measured from a moving Earth. From these angles Kepler first had to reconstruct the position of Mars relative to the Sun. The figure below shows the path of Mars from both viewpoints, and the slider moves from one to the other.</p>
 
-  <div class="g3 mid">
-    <div class="span2">
-      <div class="plate"><img src="hero.svg" width="850" height="334" alt="Seen from Earth, Mars traces retrograde loops. Seen from the Sun, Mars follows an ellipse."></div>
-      <p class="cap">Dots mark the dates of Tycho's observations. A method receives neither view.</p>
-      <div class="box">
-      <h3>Three levels of discovery</h3>
-      <p>A law can be an equation, a neural network or a program, so KeplerBench evaluates its predictions.</p>
-      <ol class="lv">
-        <li><span><i>Prediction</i> of later observations of the same system (this page)</span></li>
-        <li><span><i>Global laws</i>, such as trajectory shapes and conservation laws, that also hold for new systems</span></li>
-        <li><span><i>Local laws</i>, such as Newton's, that predict from the present state alone</span></li>
-      </ol>
+    <figure class="wide mid ifig">
+      <div class="plate">
+        <div class="live">
+          <p class="ft" id="vwTitle" aria-live="polite">Seen from Earth, Mars traces retrograde loops</p>
+          <canvas id="vwCanvas" class="sq" role="img" aria-label="The path of Mars, drawn from a viewpoint that the slider moves from Earth to the Sun. Seen from Earth, Mars traces retrograde loops. Seen from the Sun, Mars follows an ellipse."></canvas>
+          <div class="ctl"><button type="button" id="vwPlay">Play</button><span>Earth</span><input type="range" id="vp" min="0" max="1000" value="0" aria-label="Viewpoint, from Earth to the Sun"><span>Sun</span></div>
+        </div>
+        <noscript><img src="hero.svg" width="850" height="334" alt="Seen from Earth, Mars traces retrograde loops. Seen from the Sun, Mars follows an ellipse."></noscript>
       </div>
-    </div>
+      <figcaption>Dots mark the dates of Tycho's observations. A method receives neither view.</figcaption>
+    </figure>
+
+    <p>Seen from Earth, Mars traces retrograde loops. Seen from the Sun, the same motion is an ellipse. Note that previously proposed benchmarks such as AI Feynman already supply the state variables to the learner, whereas KeplerBench withholds them.</p>
+
+    <h2>The benchmark</h2>
+    <p>KeplerBench contains Tycho's Mars and a set of synthetic worlds. Each synthetic world has a star, a planet and an observer that orbits the star like Earth. Inverse-square worlds follow Newton's 1/r<sup>2</sup> gravity, so orbits are ellipses. Counterfactual worlds have 1/r<sup>p</sup> gravity with a hidden p, so orbits are not ellipses. There are 5,000 training worlds and {{inv_n}} test worlds of each kind.</p>
+    <p>The figure below shows one synthetic world. Its slider changes p, and the orbit is an ellipse only at p = 2. In every world, a method is given the earlier observations and has to predict the later ones.</p>
+
+    <figure class="wide mid ifig">
+      <div class="plate">
+        <div class="live">
+          <div class="two">
+            <div><p class="ft2">The world, which a method doesn't get</p><canvas id="wOrbit" class="sq" role="img" aria-label="A star at the centre, the orbit of the observer around it and the orbit of the planet. The planet's orbit is an ellipse when p is 2 and is not an ellipse otherwise."></canvas></div>
+            <div><p class="ft2">The angular positions, which a method gets</p><canvas id="wAngle" class="sq" role="img" aria-label="Angular positions of the planet and of the star over time, as measured by the observer. The earlier observations are given and the later ones are to be predicted."></canvas></div>
+          </div>
+          <div class="ctl"><label for="pExp">Gravity 1/r<sup>p</sup></label><input type="range" id="pExp" min="{{world.pmin}}" max="{{world.pmax}}" step="0.01" value="2"></div>
+          <p class="pout" id="pOut" aria-live="polite"></p>
+          <div class="ctl"><label for="tPos">Time</label><input type="range" id="tPos" min="0" max="100" step="1" value="0"></div>
+        </div>
+        <noscript><p class="pout">This figure needs JavaScript.</p></noscript>
+      </div>
+      <figcaption>One synthetic world, computed in the page with the equations of the benchmark's generator. The dashed lines are the directions that the observer measures, to the planet and to the star.</figcaption>
+    </figure>
     <div class="sees">
-      <h3>A method gets</h3>
-      <ul class="yes">
-        <li>Observation epochs</li>
-        <li>Observer-centered angular positions of the planet (and of the star in synthetic worlds)</li>
-      </ul>
-      <h3>It doesn't get</h3>
-      <ul class="no">
-        <li>State variables such as heliocentric position and velocity</li>
-        <li>Orbital elements such as eccentricity</li>
-        <li>Heliocentricity assumption</li>
-      </ul>
-      <div class="box">
-      <h3>Synthetic worlds</h3>
-      <ul class="bl">
-        <li>Each world has a star, a planet and an observer that orbits the star like Earth.</li>
-        <li>Inverse-square worlds follow Newton's 1/r&sup2; gravity, so orbits are ellipses.</li>
-        <li>Counterfactual worlds have 1/r<sup>p</sup> gravity with a hidden p, so orbits are not ellipses.</li>
-        <li>5,000 training and 50 test worlds per family.</li>
-      </ul>
+      <div>
+        <h3>A method gets</h3>
+        <ul class="yes">
+          <li>Observation epochs</li>
+          <li>Observer-centered angular positions of the planet (and of the star in synthetic worlds)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>It doesn't get</h3>
+        <ul class="no">
+          <li>State variables such as heliocentric position and velocity</li>
+          <li>Orbital elements such as eccentricity</li>
+          <li>Heliocentricity assumption</li>
+        </ul>
       </div>
     </div>
-  </div>
 
-  <section class="results" aria-labelledby="s-results">
-    <h2 id="s-results">Results <small>Methods either discover the law or err by hundreds of arcmin</small></h2>
-    <div class="g3">
-      <div class="span2">
-        <div class="plate fig-wrap"><img src="results.svg" width="1177" height="536" loading="lazy" alt="Prediction error of every method on each test world, for inverse-square worlds and counterfactual worlds, with the number of worlds where the law was discovered"></div>
-        <div class="lg" aria-hidden="true"><span style="--c:var(--k-law)">parametric form given</span><span style="--c:var(--k-llm)">LLM agent</span><span style="--c:var(--k-nn)">neural network</span><span style="--c:var(--k-fit)">curve fit or baseline</span><span class="sw">recall suspected</span></div>
-        <div class="ev-wrap"><table class="ev">
-          <thead><tr><th>Method</th><th class="n">Tycho's Mars<span>arcmin</span></th><th class="n">All worlds<span>laws discovered</span></th><th class="n">All worlds<span>median, arcmin</span></th><th class="n">FLOPs</th><th class="n">Tokens</th></tr></thead>
-          <tbody><!--__RESULTS__--></tbody>
-        </table></div>
-        <p class="cap" style="text-align:left">All worlds are the 100 test worlds and Tycho's Mars. LLM agents ran on 11 of them. ~ unofficial estimate.</p>
+    <h2>Three levels of discovery</h2>
+    <p>A law can be an equation, a neural network or a program, so KeplerBench evaluates its predictions. It does so at three levels.</p>
+    <ol>
+      <li><i>Prediction</i> of later observations of the same system</li>
+      <li><i>Global laws</i>, such as trajectory shapes and conservation laws, that also hold for new systems</li>
+      <li><i>Local laws</i>, such as Newton's, that predict from the present state alone</li>
+    </ol>
+    <p>The results on this page are for the first level. We say that a method discovers the law of a world when its prediction error on the later observations is below {{tau}} arcmin.</p>
+
+    <h2 id="s-results">Results</h2>
+    <p>We ran {{n_methods}} methods on the 100 test worlds and on Tycho's Mars. Two of them are given the parametric form of the law, which is the law with its constants left free, and only fit the constants. The Kepler ellipse fits an elliptical orbit, and the force law fit fits 1/r<sup>p</sup> gravity with p left free. The other methods have to discover the parametric form themselves. They are LLM agents, which write and run code to make their predictions, neural networks, curve fits and a symbolic regression method.</p>
+
+    <figure class="wide ifig">
+      <div class="plate">
+        <div class="live">
+          <div class="tabs" id="stripTabs" hidden><button type="button" aria-pressed="true">Inverse-square worlds</button><button type="button" aria-pressed="false">Counterfactual worlds</button></div>
+          <div id="strip"></div>
+          <p class="readout" id="stripRead" aria-live="polite">Hover over a method, or tap it, to read its numbers.</p>
+        </div>
+        <noscript><div class="fig-wrap"><img src="results.svg" width="1177" height="536" alt="Prediction error of every method on each test world, for inverse-square worlds and counterfactual worlds, with the number of worlds where the law was discovered"></div></noscript>
       </div>
-      <div class="side">
-        <h3>Conclusions</h3>
-        <ul class="concl">
-        <li style="--c:var(--k-law)">Fitting a given parametric form is easy but discovering the right parametric form is hard.</li>
-        <li style="--c:var(--k-nn)">No neural network discovers the law, whether pretrained or trained on thousands of synthetic worlds.</li>
-        <li style="--c:var(--k-fit)">Curve fits and epicycles fit the training observations but do not extrapolate.</li>
-        <li style="--c:var(--k-fit)">Symbolic regression on raw angles discovers no law.</li>
-        <li style="--c:var(--k-llm)">The best LLM agents discover the law on every task they ran but also predict Mars without observations, which suggests recall.</li>
-        </ul>
-        <h3>Limitations and future work</h3>
-        <ul class="bl">
-          <li>We cannot yet separate recall from reasoning in language models.</li>
-          <li>Isolate memory and intelligence using mechanistic interpretability and machine unlearning for testing SOTA LLMs on historic scientific benchmarks.</li>
-          <li>Extend benchmark to other scientific discoveries.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+      <div class="lg" aria-hidden="true"><span style="--c:var(--k-law)">parametric form given</span><span style="--c:var(--k-llm)">LLM agent</span><span style="--c:var(--k-nn)">neural network</span><span style="--c:var(--k-fit)">curve fit or baseline</span><span class="sw">recall suspected</span></div>
+      <figcaption>Prediction error of each method on each test world. Each dot is one world, and the fractions count the worlds where the law was discovered.</figcaption>
+    </figure>
+
+    <p>Methods either discover the law or err by hundreds of arcmin.</p>
+    <p>Fitting a given parametric form is easy but discovering the right parametric form is hard. The force law fit discovers the law in {{force.found}} of the {{n_worlds}} worlds. The Kepler ellipse discovers it in {{ellipse.inv}} of the {{inv_n}} inverse-square worlds and on Tycho's Mars, but in none of the counterfactual worlds, where orbits are not ellipses.</p>
+    <p>No neural network discovers the law, whether pretrained or trained on thousands of synthetic worlds. We tested an MLP and a video transformer trained on the synthetic worlds, and two pretrained models, V-JEPA 2 for video and Chronos-3 for time series. Their median errors are all in the hundreds of arcmin.</p>
+    <p>Curve fits and epicycles fit the training observations but do not extrapolate. On Tycho's Mars, the Gaussian process fits the observations up to 1593 with an error of {{gp.train}} arcmin and predicts the later ones with an error of {{gp.test}} arcmin. It discovers the law in {{gp.found}} of the {{n_worlds}} worlds, and epicycles in none.</p>
+    <p>Symbolic regression on raw angles discovers no law. AI Feynman searches for an equation that fits the observations, and it discovers the law in none of the {{n_worlds}} worlds. Its own benchmark supplies the state variables, whereas here the inputs are angular positions.</p>
+    <p>The best LLM agents discover the law on every task they ran but also predict Mars without observations, which suggests recall. The LLM agents ran on {{llm_n}} of the {{n_worlds}} worlds. Claude Opus 5.5 and GPT-6.2 Sol discover the law in all {{llm_n}}, including the {{llm_cf_n}} counterfactual worlds. Claude Sonnet 5.5 discovers it in {{sonnet.found}}, Claude Haiku 5.5 in {{haiku.found}} and Qwen3.5 9B in none.</p>
+    <p>The table gives the numbers for every method, with its compute in floating-point operations (FLOPs) and, for LLM agents, the tokens used.</p>
+
+    <figure class="wide mid">
+      <div class="ev-wrap"><table class="ev">
+        <thead><tr><th>Method</th><th class="n">Tycho's Mars<span>arcmin</span></th><th class="n">All worlds<span>laws discovered</span></th><th class="n">All worlds<span>median, arcmin</span></th><th class="n">FLOPs</th><th class="n">Tokens</th></tr></thead>
+        <tbody><!--__RESULTS__--></tbody>
+      </table></div>
+      <figcaption>All worlds are the 100 test worlds and Tycho's Mars. LLM agents ran on {{llm_n}} of them. ~ unofficial estimate.</figcaption>
+    </figure>
+
+    <h2>Limitations and future work</h2>
+    <p>We cannot yet separate recall from reasoning in language models. Future work is to isolate memory and intelligence using mechanistic interpretability and machine unlearning, for testing SOTA LLMs on historic scientific benchmarks. We also plan to extend the benchmark to other scientific discoveries.</p>
+  </div>
 
   <section class="cite" aria-label="Citation and contact">
     <p class="section-label" id="cite">BibTeX</p>
@@ -245,16 +271,183 @@
     <p>Please refer to the <a href="https://github.com/Neural-Continuity-Labs/keplerbench">code</a> for more details, and send questions or entries to <a href="mailto:akash.malhotra@neuralcontinuitylabs.com">akash.malhotra@neuralcontinuitylabs.com</a>.</p>
     <p class="note">For the methods of the workshop paper, the Tycho's Mars column uses the corrected reduction of version 0.3.1 and replaces Table 2 as printed in the paper.</p>
   </section>
+</article>
 </div>
 </main>
+<!--__DATA__-->
 
 <footer class="footer"><div class="wrap"><div><p class="footer-brand">Neural Continuity Labs</p><p class="footer-context">Research in neural methods for physical systems.</p><p class="footer-context">Paris-Saclay, France &middot; Inria Startup Studio ecosystem</p></div><div class="footer-partners"><p class="section-label">IN MATURATION WITH</p><div class="partner-logos"><a href="https://www.inria.fr/" aria-label="Inria"><img src="/assets/partners/inria.svg" alt="Inria" width="283" height="83"></a><a href="https://www.universite-paris-saclay.fr/" aria-label="Universit&eacute; Paris-Saclay"><img src="/assets/partners/paris-saclay.svg" alt="Universit&eacute; Paris-Saclay" width="190" height="67"></a></div></div><div class="footer-right"><a class="footer-email" href="mailto:contact@neuralcontinuitylabs.com">contact@neuralcontinuitylabs.com</a><div class="footer-links"><span>&copy; 2026 NCL</span><a href="/legal.html">Legal notice</a><a href="/legal.html#privacy">Privacy</a></div></div></div></footer>
 
 <script>
 (function(){
 "use strict";
-if (/[?&]og\b/.test(location.search)) document.documentElement.className = "og";
+var Q = location.search, DE = document.documentElement;
+if (/[?&]og\b/.test(Q)) DE.className = "og";
 document.getElementById("copyBib").onclick = function(){ var bt = this; navigator.clipboard.writeText(document.getElementById("bib").innerText).then(function(){ bt.textContent = "Copied"; setTimeout(function(){ bt.textContent = "Copy"; }, 1500); }); };
+var dataEl = document.getElementById("kb-data"); if (!dataEl || DE.className === "og") return;
+var D = JSON.parse(dataEl.textContent);
+DE.classList.add("js");
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function qp(k){ var m = new RegExp("[?&]" + k + "=([-0-9.]+)").exec(Q); return m ? +m[1] : null; }
+var C = {mars:"#d9542b", earth:"#3f7fe0", sun:"#e0a52a", sunText:"#a87510", ink:"#1b2230", muted:"#6f7786", line:"#d9dee3"};
+var FONT = '"DM Sans", Arial, sans-serif';
+function fit(cv){
+  var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return null;
+  var w = Math.round(r.width * d), h = Math.round(r.height * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  var c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, r.width, r.height);
+  return {c:c, W:r.width, H:r.height};
+}
+function label(c, t, x, y, fill){ c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "rgba(255,255,255,.9)"; c.strokeText(t, x, y); c.fillStyle = fill; c.fillText(t, x, y); }
+function dot(c, x, y, r, fill){ c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+function onResize(fn){ var t; addEventListener("resize", function(){ clearTimeout(t); t = setTimeout(fn, 60); }); }
+
+/* Figure 1. The viewpoint moves from Earth to the Sun. lam = 1 is Earth at rest, lam = 0 is the Sun at rest. */
+(function(){
+  var cv = document.getElementById("vwCanvas"); if (!cv) return;
+  var vp = document.getElementById("vp"), ttl = document.getElementById("vwTitle"), play = document.getElementById("vwPlay");
+  var M = D.orbits.mars, E = D.orbits.earth, N = M.length, OBS = D.orbits.obs, YEAR = Math.round(365.25 / D.orbits.step) + 1;
+  var lam = 1, raf = 0;
+  function at(A, f){ var i = Math.min(N - 2, Math.floor(f)), u = f - i; return [A[i][0] + (A[i+1][0] - A[i][0]) * u, A[i][1] + (A[i+1][1] - A[i][1]) * u]; }
+  function draw(){
+    var g = fit(cv); if (!g) return; var c = g.c, cx = g.W / 2, cy = g.H / 2, i, x, y;
+    var k = (Math.min(g.W, g.H) / 2 * .95) / (2.67 * lam + 1.67 * (1 - lam));
+    c.lineJoin = "round";
+    if (lam > .004) { c.globalAlpha = Math.min(1, lam * 4); c.strokeStyle = C.sun; c.lineWidth = 1.6; c.beginPath();
+      for (i = 0; i < YEAR; i++) { x = cx - lam * E[i][0] * k; y = cy + lam * E[i][1] * k; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); c.stroke(); c.globalAlpha = 1; }
+    if (lam < .996) { c.globalAlpha = Math.min(1, (1 - lam) * 4); c.strokeStyle = C.earth; c.lineWidth = 2; c.beginPath();
+      for (i = 0; i < YEAR; i++) { x = cx + (1 - lam) * E[i][0] * k; y = cy - (1 - lam) * E[i][1] * k; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); c.stroke(); c.globalAlpha = 1; }
+    c.strokeStyle = C.mars; c.lineWidth = 1.4; c.beginPath();
+    for (i = 0; i < N; i++) { x = cx + (M[i][0] - lam * E[i][0]) * k; y = cy - (M[i][1] - lam * E[i][1]) * k; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+    OBS.forEach(function(f){ var m = at(M, f), e = at(E, f); dot(c, cx + (m[0] - lam * e[0]) * k, cy - (m[1] - lam * e[1]) * k, 1.9, C.ink); });
+    c.font = "600 15px " + FONT; c.textBaseline = "middle";
+    if (lam > .5) { c.globalAlpha = Math.min(1, (lam - .5) * 4); dot(c, cx, cy, 6, C.earth); label(c, "Earth", cx + 10, cy + 1, C.earth);
+      label(c, "Sun", cx + lam * k * .72 + 7, cy - lam * k * .72 - 6, C.sunText); }
+    else { c.globalAlpha = Math.min(1, (.5 - lam) * 4); dot(c, cx, cy, 8, C.sun); label(c, "Sun", cx + 12, cy + 1, C.sunText);
+      label(c, "Earth", cx + (1 - lam) * k * .72 + 7, cy + (1 - lam) * k * .72 + 8, C.earth); }
+    var rm = (lam > .5 ? 2.52 : 1.56) * k * .72; c.globalAlpha = Math.abs(lam - .5) * 2; label(c, "Mars", cx - rm - 38, cy - rm - 4, C.mars); c.globalAlpha = 1;
+  }
+  function set(v, fromInput){ lam = 1 - v / 1000; if (!fromInput) vp.value = v;
+    ttl.textContent = lam > .97 ? "Seen from Earth, Mars traces retrograde loops" : lam < .03 ? "Seen from the Sun, Mars follows an ellipse" : "The viewpoint moves from Earth to the Sun";
+    vp.setAttribute("aria-valuetext", lam > .97 ? "Earth at rest" : lam < .03 ? "Sun at rest" : "between Earth and the Sun"); draw(); }
+  function run(){ cancelAnimationFrame(raf); var t0 = performance.now(), dur = 3600;
+    (function step(now){ var u = Math.min(1, (now - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; set(Math.round(e * 1000)); if (u < 1) raf = requestAnimationFrame(step); })(t0); }
+  vp.addEventListener("input", function(){ cancelAnimationFrame(raf); set(+vp.value, true); });
+  play.addEventListener("click", run);
+  var q = qp("vp"); set(q === null ? 0 : q); onResize(draw);
+  if (q === null && !reduce && "IntersectionObserver" in window) { var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { io.disconnect(); setTimeout(run, 500); } }, {threshold:.6}); io.observe(cv); }
+})();
+
+/* Figure 2. One synthetic world. The integrator and the initial state are those of the benchmark's generator
+   (keplerbench/synthetic.py): acceleration -mu r / |r|^(p+1), start at periapsis, velocity Verlet. */
+(function(){
+  var co = document.getElementById("wOrbit"), ca = document.getElementById("wAngle"); if (!co) return;
+  var pIn = document.getElementById("pExp"), tIn = document.getElementById("tPos"), pOut = document.getElementById("pOut");
+  var W = D.world, n = W.n, P, O, AP, AS, p = 2, ti = 0, rmax = 0;
+  function init(R, e, ph){ var per = R * (1 - e), sp = Math.sqrt(W.mu * (1 + e) / (R * (1 - e))), c = Math.cos(ph), s = Math.sin(ph); return [c * per, s * per, -s * sp, c * sp]; }
+  function orbit(st, p){ var out = new Float64Array(2 * n), x = st[0], y = st[1], vx = st[2], vy = st[3], h = W.T / (n - 1) / W.sub, i, j, f, ax, ay, bx, by;
+    out[0] = x; out[1] = y;
+    for (i = 1; i < n; i++) { for (j = 0; j < W.sub; j++) {
+        f = -W.mu / Math.pow(Math.sqrt(x * x + y * y), p + 1); ax = f * x; ay = f * y;
+        x += vx * h + .5 * ax * h * h; y += vy * h + .5 * ay * h * h;
+        f = -W.mu / Math.pow(Math.sqrt(x * x + y * y), p + 1); bx = f * x; by = f * y;
+        vx += .5 * (ax + bx) * h; vy += .5 * (ay + by) * h; }
+      out[2 * i] = x; out[2 * i + 1] = y; }
+    return out; }
+  function compute(){ P = orbit(init(W.R, W.e, W.ph), p); O = orbit(init(W.Ro, 0, W.pho), p); AP = new Float64Array(n); AS = new Float64Array(n);
+    for (var i = 0; i < n; i++) { AP[i] = Math.atan2(P[2*i+1] - O[2*i+1], P[2*i] - O[2*i]) * 57.29578; AS[i] = Math.atan2(-O[2*i+1], -O[2*i]) * 57.29578; } }
+  function drawOrbit(){
+    var g = fit(co); if (!g) return; var c = g.c, cx = g.W / 2, cy = g.H / 2, k = Math.min(g.W, g.H) / 2 * .96 / rmax, i;
+    c.lineJoin = "round"; c.strokeStyle = C.earth; c.lineWidth = 1.6; c.beginPath();
+    for (i = 0; i < n; i++) { i ? c.lineTo(cx + O[2*i] * k, cy - O[2*i+1] * k) : c.moveTo(cx + O[0] * k, cy - O[1] * k); } c.stroke();
+    c.strokeStyle = C.mars; c.lineWidth = 1.4; c.beginPath();
+    for (i = 0; i < n; i++) { i ? c.lineTo(cx + P[2*i] * k, cy - P[2*i+1] * k) : c.moveTo(cx + P[0] * k, cy - P[1] * k); } c.stroke();
+    var ox = cx + O[2*ti] * k, oy = cy - O[2*ti+1] * k, px = cx + P[2*ti] * k, py = cy - P[2*ti+1] * k;
+    c.lineWidth = 1; c.setLineDash([4, 3]); c.strokeStyle = C.sunText; c.beginPath(); c.moveTo(ox, oy); c.lineTo(cx, cy); c.stroke();
+    c.strokeStyle = C.ink; c.beginPath(); c.moveTo(ox, oy); c.lineTo(px, py); c.stroke(); c.setLineDash([]);
+    dot(c, cx, cy, 7, C.sun); dot(c, ox, oy, 5, C.earth); dot(c, px, py, 5, C.mars);
+    c.font = "600 13px " + FONT; c.textBaseline = "middle";
+    label(c, "star", cx + 10, cy + 12, C.sunText);
+    [["observer", ox, oy, C.earth], ["planet", px, py, C.mars]].forEach(function(b){ var flip = b[1] + 14 + c.measureText(b[0]).width > g.W; c.textAlign = flip ? "right" : "left"; label(c, b[0], b[1] + (flip ? -8 : 8), Math.max(12, b[2] - 9), b[3]); }); c.textAlign = "left";
+  }
+  function drawAngle(){
+    var g = fit(ca); if (!g) return; var c = g.c, L = 44, R = 8, T = 14, B = 30, w = g.W - L - R, h = g.H - T - B, i;
+    var X = function(i){ return L + i / (n - 1) * w; }, Y = function(a){ return T + (180 - a) / 360 * h; }, cut = Math.round(W.train * n);
+    c.fillStyle = "#f4f1ea"; c.fillRect(X(cut), T, L + w - X(cut), h);
+    c.strokeStyle = C.line; c.lineWidth = 1; c.font = "12px " + FONT; c.fillStyle = C.muted; c.textBaseline = "middle"; c.textAlign = "right";
+    [-180, 0, 180].forEach(function(a){ c.beginPath(); c.moveTo(L, Y(a) + .5); c.lineTo(L + w, Y(a) + .5); c.stroke(); c.fillText((a > 0 ? "+" : "") + a + "°", L - 6, Y(a)); });
+    c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText("earlier observations, given", (L + X(cut)) / 2, g.H - 9); c.fillText(w > 330 ? "later, to predict" : "to predict", (X(cut) + L + w) / 2, g.H - 9); c.textAlign = "left";
+    for (i = 0; i < n; i += 2) dot(c, X(i), Y(AS[i]), 1.1, C.sun);
+    for (i = 0; i < n; i++) dot(c, X(i), Y(AP[i]), 1.5, C.mars);
+    c.strokeStyle = C.ink; c.lineWidth = 1; c.beginPath(); c.moveTo(X(ti) + .5, T); c.lineTo(X(ti) + .5, T + h); c.stroke();
+    dot(c, X(ti), Y(AS[ti]), 3.2, C.sun); dot(c, X(ti), Y(AP[ti]), 3.6, C.mars);
+  }
+  function draw(){ drawOrbit(); drawAngle(); }
+  function setP(v){ p = Math.max(+pIn.min, Math.min(+pIn.max, v)); pIn.value = p; pOut.textContent = "p = " + p.toFixed(2) + (Math.abs(p - 2) < .005 ? ", Newton's gravity: the orbit is an ellipse" : ", the orbit is not an ellipse"); compute(); draw(); }
+  function setT(v){ ti = Math.max(0, Math.min(n - 1, Math.round(v))); tIn.value = ti; draw(); }
+  tIn.max = n - 1;
+  (function(){ var a = orbit(init(W.R, W.e, W.ph), +pIn.max), i; for (i = 0; i < n; i++) rmax = Math.max(rmax, Math.sqrt(a[2*i] * a[2*i] + a[2*i+1] * a[2*i+1])); })();
+  pIn.addEventListener("input", function(){ setP(+pIn.value); }); tIn.addEventListener("input", function(){ setT(+tIn.value); });
+  var qt = qp("t"); ti = qt === null ? Math.round(.34 * n) : Math.round(qt * (n - 1)); tIn.value = ti;
+  var qv = qp("p"); setP(qv === null ? 2 : qv); onResize(draw);
+  if (/[?&]selftest\b/.test(Q)) { var out = []; [2, 1.7, 2.3].forEach(function(v){ var a = orbit(init(W.R, W.e, W.ph), v); out.push([v, a[2 * 100], a[2 * 100 + 1], a[2 * (n - 1)], a[2 * (n - 1) + 1]].map(function(z){ return z.toFixed(6); }).join(" ")); }); document.title = "SELFTEST " + out.join(" | "); }
+})();
+
+/* Figure 3. Prediction error of every method on every test world. */
+(function(){
+  var host = document.getElementById("strip"); if (!host) return;
+  var read = document.getElementById("stripRead"), tabs = document.getElementById("stripTabs");
+  var NS = "http://www.w3.org/2000/svg", ROWS = D.rows, TAU = D.tau, FAM = [["inv", "Inverse-square worlds"], ["cf", "Counterfactual worlds"]];
+  var KC = {law:"#1f9e6e", llm:"#d23c3c", nn:"#3f7fe0", fit:"#9aa1ab", ctl:"#9aa1ab"};
+  var LO = Math.log10(3e-3), HI = Math.log10(2e4), sel = -1, pinned = false, one = 0, lastW = 0, DEF = read.textContent;
+  function el(t, a, p, txt){ var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; if (p) p.appendChild(e); return e; }
+  function num(v){ return v >= 100 ? Math.round(v).toLocaleString("en-US") : v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toPrecision(1); }
+  function found(r, f){ return r[f].filter(function(v){ return v < TAU; }).length; }
+  function say(i, extra){ if (i < 0) { read.textContent = DEF; return; } var r = ROWS[i];
+    read.innerHTML = "<b>" + r.label + "</b> discovers the law in " + found(r, "inv") + " of " + r.n_inv + " inverse-square worlds and " + found(r, "cf") + " of " + r.n_cf + " counterfactual worlds. Its error on Tycho's Mars is " + r.tycho + " arcmin." + (extra || ""); }
+  function select(i, extra){ sel = i; host.querySelectorAll(".row").forEach(function(g){ g.classList.toggle("on", +g.dataset.i === i); }); host.classList.toggle("dim", i >= 0); say(i, extra); }
+  function build(){
+    var w = Math.round(host.clientWidth); if (!w) return; lastW = w;
+    var wide = w >= 700, fams = wide ? FAM : [FAM[one]], LBL = wide ? 172 : 0, FR = wide ? 52 : 0, GAP = 26, RH = wide ? 23 : 40, TOP = wide ? 58 : 34, BOT = 44;
+    var pw = (w - LBL - fams.length * FR - (fams.length - 1) * GAP) / fams.length, h = TOP + ROWS.length * RH + BOT, rad = wide ? 4 : 3.6;
+    tabs.hidden = wide; host.innerHTML = "";
+    var svg = el("svg", {viewBox:"0 0 " + w + " " + h, width:w, height:h, role:"img", "aria-label":"Prediction error of every method on each test world, for inverse-square worlds and counterfactual worlds"}, host);
+    var x0 = function(k){ return LBL + k * (pw + FR + GAP); }, X = function(k, v){ return x0(k) + (Math.log10(Math.max(v, 3.5e-3)) - LO) / (HI - LO) * pw; };
+    var llm = ROWS.map(function(r, i){ return r.kind === "llm" ? i : -1; }).filter(function(i){ return i >= 0; });
+    fams.forEach(function(f, k){
+      el("rect", {x:x0(k), y:TOP - 6, width:X(k, TAU) - x0(k), height:ROWS.length * RH + 6, fill:"rgba(31,158,110,.07)"}, svg);
+      el("rect", {x:x0(k), y:TOP + llm[0] * RH, width:pw, height:llm.length * RH, fill:"#f1e9dd"}, svg);
+      el("line", {x1:X(k, TAU), x2:X(k, TAU), y1:TOP - 22, y2:TOP + ROWS.length * RH, stroke:"#1f9e6e", "stroke-width":1.3, "stroke-dasharray":"5 4"}, svg);
+      if (wide) el("text", {x:x0(k), y:16, "class":"st"}, svg, f[1]);
+      el("text", {x:X(k, TAU) - 8, y:TOP - 12, "class":"sf", "text-anchor":"end"}, svg, pw > 250 ? "law discovered" : "discovered");
+      el("text", {x:X(k, TAU) + 8, y:TOP - 12, "class":"sn"}, svg, "not discovered");
+      [[.01, "0.01"], [1, "1"], [100, "100"], [1e4, "10k"]].forEach(function(t){ el("text", {x:X(k, t[0]), y:TOP + ROWS.length * RH + 16, "class":"sa", "text-anchor":"middle"}, svg, t[1]); });
+      el("text", {x:x0(k) + pw / 2, y:h - 6, "class":"sa", "text-anchor":"middle"}, svg, "prediction error (arcmin)");
+    });
+    ROWS.forEach(function(r, i){
+      var y = TOP + i * RH + (wide ? RH / 2 : 28), amp = wide ? RH * .56 : 13, g = el("g", {"class":"row", "data-i":i, tabindex:0, role:"button", "aria-label":r.label}, svg);
+      el("rect", {x:0, y:TOP + i * RH, width:w, height:RH, fill:"transparent"}, g);
+      if (wide) el("text", {x:LBL - 10, y:y + 4.5, "class":"sl", "text-anchor":"end"}, g, r.label);
+      else el("text", {x:4, y:TOP + i * RH + 15, "class":"sl"}, g, r.label);
+      fams.forEach(function(f, k){
+        r[f[0]].forEach(function(v, j){ var s = Math.sin((i + 1) * 78.233 + (j + 1) * 12.9898 + k * 3.7) * 43758.5453, jt = (s - Math.floor(s) - .5) * amp;
+          var c = el("circle", {cx:X(k, v).toFixed(1), cy:(y + jt).toFixed(1), r:rad, fill:KC[r.kind], stroke:"#fff", "stroke-width":.9}, g); c.__v = v; c.__f = f[1]; });
+        if (wide) el("text", {x:x0(k) + pw + 8, y:y + 4.5, "class":"sc"}, g, found(r, f[0]) + "/" + r["n_" + f[0]]);
+        else el("text", {x:w - 4, y:TOP + i * RH + 15, "class":"sc", "text-anchor":"end"}, g, found(r, f[0]) + "/" + r["n_" + f[0]]);
+      });
+      function over(ev){ var t = ev.target, extra = t.__v != null ? " This dot is one of the " + t.__f.toLowerCase() + ", with an error of " + num(t.__v) + " arcmin." : ""; select(i, extra); }
+      g.addEventListener("pointerover", function(ev){ if (ev.pointerType === "mouse" && !pinned) over(ev); });
+      g.addEventListener("click", function(ev){ if (pinned && sel === i && ev.target.__v == null) { pinned = false; select(-1); } else { pinned = true; over(ev); } });
+      g.addEventListener("focus", function(){ if (!pinned) select(i); });
+      g.addEventListener("keydown", function(ev){ if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pinned = !(pinned && sel === i); select(pinned ? i : -1); } });
+    });
+    svg.addEventListener("pointerleave", function(){ if (!pinned) select(-1); });
+    if (sel >= 0) select(sel);
+  }
+  tabs.querySelectorAll("button").forEach(function(b, k){ b.addEventListener("click", function(){ one = k; tabs.querySelectorAll("button").forEach(function(o, j){ o.setAttribute("aria-pressed", j === k); }); build(); }); });
+  var qs = qp("sel"), qf = qp("fam"); if (qf) { one = 1; tabs.querySelectorAll("button").forEach(function(o, j){ o.setAttribute("aria-pressed", j === 1); }); }
+  build(); if (qs !== null) { pinned = true; select(qs); }
+  onResize(function(){ if (Math.round(host.clientWidth) !== lastW) build(); });
+})();
 })();
 </script>
 </body>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KeplerBench: Can AI discover planetary laws of motion? | Neural Continuity Labs</title>
-<meta name="description" content="KeplerBench: Can AI discover planetary laws of motion? A benchmark that gives a method Tycho Brahe's observations of Mars and tests whether it discovers the law. NeurIPS 2026 Sim2Science workshop.">
+<meta name="description" content="KeplerBench: Can AI discover planetary laws of motion? A benchmark that gives an AI method Tycho Brahe's observations of Mars, and synthetic worlds with other laws of gravity, and tests whether it discovers the law. NeurIPS 2026 Sim2Science workshop.">
 <meta name="theme-color" content="#EDF2ED">
 <link rel="canonical" href="https://neuralcontinuitylabs.com/keplerbench/">
 <meta property="og:type" content="website">
@@ -21,78 +21,78 @@
 <link rel="stylesheet" href="/styles.css">
 <style>
 :root{--k-law:#1f9e6e;--k-llm:#d23c3c;--k-nn:#3f7fe0;--k-fit:#9aa1ab;--k-rec:#f1e9dd}
-.kb{padding:34px 0 96px}
-.kb-head .metadata{color:var(--muted);margin:0 0 8px}
-.kb-head h1{font-size:clamp(56px,8vw,112px);line-height:.98;letter-spacing:-.04em;margin:0;padding:0}
-.kb-sub{font:italic 400 clamp(26px,3.4vw,46px)/1.15 var(--serif);letter-spacing:-.015em;margin:8px 0 0}
-.kb-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 28px;margin:20px 0 0;font-size:16px}
-.kb-by,.kb-links{margin-top:0;margin-bottom:0}
+.article.kb{padding:40px 0 96px}
+.kb .article-head{margin:0 0 38px}
+.kb .article-head .metadata{margin:0 0 14px}
+.kb h1{font-size:clamp(52px,7vw,84px);line-height:1;letter-spacing:-.04em;margin:0;padding:0}
+.kb-sub{font:italic 400 clamp(24px,3vw,32px)/1.2 var(--serif);letter-spacing:-.015em;margin:12px 0 0}
+.kb-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;margin:26px 0 0;padding-top:12px;border-top:1px solid var(--ink);font-size:15px}
+.kb-by,.kb-links{margin:0}
 .kb-by span{color:var(--muted)}
-.kb-links{display:flex;gap:4px;margin-right:-10px}
-.kb-links a{text-decoration:underline;text-underline-offset:5px;padding:8px 10px}
+.kb-links{display:flex;gap:2px;margin-right:-8px}
+.kb-links a{text-decoration:underline;text-underline-offset:5px;padding:6px 8px}
 
-.tl{list-style:none;margin:26px 0 0;padding:22px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 40px;position:relative;border-top:1px solid var(--ink)}
-.tl:before{content:"";position:absolute;left:0;right:0;top:53px;height:1px;background:var(--line)}
-.tl li{position:relative;padding-top:48px}
-.tl .yr{position:absolute;top:0;left:0;font:13px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-.tl li:before{content:"";position:absolute;top:25px;left:0;width:13px;height:13px;border-radius:50%;background:var(--muted)}
-.tl li.key:before{background:var(--accent);box-shadow:0 0 0 4px rgba(40,106,82,.18)}
-.tl li.key .yr{color:var(--ink)}
-.tl b{display:block;font:600 19px/1.3 var(--sans);margin:0 0 4px}
-.tl p{font-size:16px;line-height:1.5;margin:0;color:var(--muted)}
-
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 44px}
-.span2{grid-column:span 2;min-width:0}
-.story{margin-top:44px}
-.story>div{border-top:2px solid var(--accent);padding-top:14px;display:flex;flex-direction:column}
-.story h2{font:400 clamp(27px,2.6vw,34px)/1.15 var(--serif);letter-spacing:-.02em;margin:0 0 10px}
-.story p,.mid p{font-size:17px;line-height:1.55;margin:0 0 14px}
-.story p.kbl{margin:auto 0 0;border-left:3px solid var(--accent);padding:2px 0 2px 14px;font-weight:600;line-height:1.45}
-.story>div>p:not(.kbl){margin-bottom:22px}
-.mid{margin-top:30px}
+.kb .prose sup{line-height:0}
+.kb .prose h2{margin-top:52px}
+.prose figure.wide{width:min(1040px,calc(100vw - 112px));margin:42px 0 42px 50%;transform:translateX(-50%)}
+.prose figure.wide.mid{width:min(880px,calc(100vw - 112px))}
 .plate{background:#fff;border:1px solid var(--line);padding:16px 18px}
 .plate img{display:block;width:100%;height:auto}
-.kb p.cap{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;margin:10px 0 0}
-.kb h3{font:600 21px/1.3 var(--sans);letter-spacing:0;margin:0 0 8px}
-.box{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}
-.lv{list-style:none;counter-reset:lv;margin:4px 0 0;padding:0}
-.lv li{counter-increment:lv;position:relative;padding-left:36px;margin:0 0 8px;font-size:17px;line-height:1.55}
-.lv li:before{content:counter(lv);position:absolute;left:0;top:.12em;width:23px;height:23px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%;font:600 12px/20px var(--sans);text-align:center}
-.sees ul{list-style:none;margin:0 0 18px;padding:0}
-.sees li{position:relative;font-size:17px;line-height:1.5;margin:0 0 6px;padding-left:26px}
+.prose figure.wide figcaption{max-width:700px;margin:12px auto 0}
+.fig-wrap,.ev-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fig-wrap img{min-width:640px}
+.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:14px;line-height:1.5;color:var(--muted);margin:14px 0 0}
+.lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
+.lg .sw:before{border-radius:2px;width:18px;background:var(--k-rec);border:1px solid #e2d6c4}
+
+.ifig .live{display:none}
+.js .ifig .live{display:block}
+.prose .ft{font:600 clamp(17px,2.3vw,22px)/1.25 var(--sans);color:#1b2230;text-align:center;margin:2px 0 8px;min-height:2.5em;display:flex;align-items:center;justify-content:center}
+.prose .ft2{font:600 15px/1.3 var(--sans);color:#1b2230;text-align:center;margin:0 0 8px;min-height:2.6em;display:flex;align-items:flex-end;justify-content:center}
+canvas.sq{display:block;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.two canvas.sq{max-width:400px}
+.ctl{display:flex;align-items:center;gap:12px;max-width:560px;margin:14px auto 2px;font:500 14px/1.3 var(--sans);color:var(--ink)}
+.ctl label{min-width:92px}
+.ctl sup{line-height:0}
+.ctl input[type=range]{flex:1;min-width:0;height:30px;margin:0;accent-color:var(--accent);cursor:pointer}
+.ctl button,.tabs button{font:500 14px/1 var(--sans);color:var(--ink);background:none;border:1px solid var(--ink);border-radius:999px;padding:8px 15px;cursor:pointer}
+.tabs{display:flex;gap:8px;justify-content:center;margin:0 0 12px}
+.tabs[hidden]{display:none}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.prose .pout{font:500 14px/1.4 var(--sans);color:var(--muted);text-align:center;margin:0 0 4px;min-height:1.4em}
+.prose .readout{font-size:15px;line-height:1.5;color:var(--ink);margin:10px 0 0;min-height:3em}
+.readout b{font-weight:700}
+#strip svg{display:block;width:100%;height:auto;font-family:var(--sans);touch-action:pan-y}
+#strip .st{font-size:17px;font-weight:700;fill:#1b2230}
+#strip .sf{font-size:13px;font-weight:700;fill:#1f9e6e}
+#strip .sn{font-size:13px;font-weight:700;fill:#6f7786}
+#strip .sa{font-size:12px;fill:#6f7786}
+#strip .sl{font-size:14px;fill:#1b2230}
+#strip .sc{font-size:13px;fill:#1b2230;font-variant-numeric:tabular-nums}
+#strip .row{cursor:pointer;outline:none;transition:opacity .15s}
+#strip.dim .row:not(.on){opacity:.18}
+#strip .row.on .sl{font-weight:700}
+#strip .row:focus-visible .sl{text-decoration:underline}
+
+.sees{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin:30px 0 34px;padding:20px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.prose .sees h3{font:600 17px/1.4 var(--sans);letter-spacing:0;margin:0 0 10px}
+.prose .sees ul{list-style:none;margin:0 0 12px;padding:0}
+.prose .sees li{position:relative;font-size:16px;line-height:1.5;margin:0 0 8px;padding-left:26px}
 .sees li:before{position:absolute;left:0;top:0;font-weight:700}
 .sees .yes li:before{content:"\2713";color:var(--k-law)}
 .sees .no li:before{content:"\00d7";color:var(--muted)}
-.bl{list-style:none;margin:0;padding:0}
-.bl li{position:relative;font-size:17px;line-height:1.5;margin:0 0 8px;padding-left:20px}
-.bl li:before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--ink)}
-.bl sup{line-height:0}
 
-.results{margin-top:44px;border-top:1px solid var(--ink);padding-top:20px}
-.results h2{font:700 30px/1.25 var(--sans);letter-spacing:-.01em;margin:0 0 18px}
-.results h2 small{font-weight:400;font-size:.8em;margin-left:.25em}
-.fig-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.fig-wrap img{min-width:640px}
-.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:14px;color:var(--muted);margin:14px 0 10px}
-.lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
-.lg .sw:before{border-radius:2px;width:18px;background:var(--k-rec);border:1px solid #e2d6c4}
-.ev-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.ev{border-collapse:collapse;width:100%;min-width:620px;font-size:16px;font-variant-numeric:tabular-nums}
-.ev th,.ev td{border-bottom:1px solid var(--line);text-align:left;padding:7px 10px 7px 0;white-space:nowrap}
-.ev thead th{font-weight:600;border-bottom:1.5px solid var(--ink);vertical-align:bottom;line-height:1.3}
-.ev th span{display:block;font-weight:400;color:var(--muted);font-size:13px}
-.ev .n{text-align:right}
+.prose table.ev{border-collapse:collapse;width:100%;min-width:620px;margin:0;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+.prose .ev th,.prose .ev td{border-bottom:1px solid var(--line);text-align:left;padding:7px 10px 7px 0;white-space:nowrap;vertical-align:baseline}
+.prose .ev thead th{font-weight:600;border-top:0;border-bottom:1.5px solid var(--ink);vertical-align:bottom;line-height:1.3}
+.prose .ev th span{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.prose .ev .n{text-align:right}
 .ev td:first-child:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:1px}
-.ev tr.llm td{background:var(--k-rec)}
-.ev td.ok{color:var(--k-law);font-weight:700}
-.side h3{margin-top:6px}
-.side h3+ul{margin-bottom:30px}
-.concl{list-style:none;margin:0;padding:0}
-.concl li{position:relative;font-size:18px;line-height:1.45;margin:0 0 12px;padding-left:22px}
-.concl li:before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--c)}
-.side .bl li{font-size:18px;line-height:1.45;margin-bottom:12px}
+.prose .ev tr.llm td{background:var(--k-rec)}
+.prose .ev td.ok{color:var(--k-law);font-weight:700}
 
-.cite{margin-top:56px;border-top:1px solid var(--line);padding-top:8px;max-width:820px}
+.cite{margin-top:56px;border-top:1px solid var(--line);padding-top:8px}
 .cite .section-label{color:var(--muted);margin:26px 0 12px;font-size:12px}
 .cite pre{font:12.5px/1.7 var(--mono);padding:20px 22px;background:#e4ebe5;overflow:auto;margin:0}
 .cite .copy{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:5px;font-size:15px;float:right;margin-top:-34px}
@@ -101,36 +101,37 @@
 
 .og-only{display:none}
 .og body{background:#fff}
-.og .top,.og footer,.og .skip,.og .kb>*:not(.kb-head):not(.og-only),.og .kb-meta{display:none}
+.og .top,.og footer,.og .skip,.og .prose,.og .cite,.og .kb-meta{display:none}
 .og .wrap{width:auto;margin:0 56px}
-.og .kb{padding:44px 0 0}
-.og .kb-head h1{font-size:104px}
-.og .kb-sub{font-size:40px}
+.og .article.kb{max-width:none;padding:44px 0 0}
+.og .kb h1{font-size:104px}
+.og .kb-sub{font-size:40px;margin-top:8px}
 .og .og-only{display:block;width:800px;margin:20px auto 0}
 .og .og-only img{display:block;width:100%}
 
-@media (max-width:980px){
-  .g3{grid-template-columns:1fr;gap:28px 0}
-  .span2{grid-column:auto}
-  .tl{grid-template-columns:1fr;gap:20px 0;padding:22px 0 0 26px;border-top:1px solid var(--ink)}
-  .tl:before{left:6px;right:auto;top:30px;bottom:8px;width:1px;height:auto}
-  .tl li{padding-top:0}
-  .tl .yr{position:static;display:block}
-  .tl li:before{top:5px;left:-26px}
-  .story p.kbl{margin-top:0}
-  .story>div>p:not(.kbl){margin-bottom:14px}
-  .side{margin-top:8px}
+@media (max-width:840px){
+  .prose figure.wide,.prose figure.wide.mid{width:100%;margin-left:0;transform:none}
 }
 @media (max-width:760px){
   .top .nav{display:none}
   .top .wrap{min-height:0;padding:16px 0 12px}
-  .kb{padding-top:20px}
-  .kb-meta{font-size:14px;display:block}
-  .kb-links{margin:4px 0 0 -10px}
-  .results h2 small{display:block;margin:4px 0 0}
+  .article.kb{padding-top:22px}
+  .kb-meta{display:block;font-size:14px}
+  .kb-links{margin:4px 0 0 -8px}
   .cite .copy{float:none;display:inline-block;margin:0 0 10px}
 }
-@media (max-width:640px){.ev{font-size:14px;min-width:560px}.ev th:first-child,.ev td:first-child{position:sticky;left:0;z-index:1;background:var(--paper);padding-right:12px}.ev tr.llm td:first-child{background:var(--k-rec)}}
+@media (max-width:640px){
+  .sees{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .two #wAngle{aspect-ratio:3/2}
+  .prose .ft2{min-height:0}
+  .prose .readout{min-height:6em}
+  .plate{padding:14px 12px}
+  .tabs button{font-size:13px;padding:8px 12px}
+  .prose table.ev{font-size:14px;min-width:560px}
+  .prose .ev th:first-child,.prose .ev td:first-child{position:sticky;left:0;z-index:1;background:var(--paper);padding-right:12px}
+  .prose .ev tr.llm td:first-child{background:var(--k-rec)}
+}
 </style>
 </head>
 <body>
@@ -138,76 +139,115 @@
 <header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Neural Continuity Labs home"><span class="mark" aria-hidden="true">NCL</span><span class="brand-text">Neural Continuity<br>Labs</span></a><nav class="nav" aria-label="Main navigation"><a href="/notes/">Notes from the Lab</a><a href="/research.html">Research</a><a href="/contact.html">Contact</a></nav></div></header>
 
 <main id="main">
-<div class="wrap kb">
-  <div class="kb-head">
+<div class="wrap">
+<article class="article kb">
+  <header class="article-head">
     <p class="metadata">NeurIPS 2026 &middot; Sim2Science workshop</p>
     <h1>KeplerBench</h1>
     <p class="kb-sub">Can AI discover planetary laws of motion?</p>
     <div class="kb-meta"><p class="kb-by">Akash Malhotra <span>&middot; Neural Continuity Labs, Inria-Saclay</span></p>
     <p class="kb-links"><a href="https://openreview.net/forum?id=RdErwlc7jJ">Paper</a><a href="https://neurips.cc/virtual/2026/loc/paris/workshop/137629">NeurIPS</a><a href="https://github.com/Neural-Continuity-Labs/keplerbench">Code</a><a href="#cite">BibTeX</a></p></div>
-  </div>
+  </header>
   <div class="og-only" aria-hidden="true"><img src="hero.svg" alt="" loading="lazy"></div>
 
-  <ol class="tl" aria-label="Timeline">
-    <li><span class="yr">150 AD to 1543</span><b>Circles</b><p>Ptolemy and Copernicus thought that planetary orbits were circular.</p></li>
-    <li><span class="yr">1582 to 1600</span><b>Tycho Brahe</b><p>Measures the angular positions of Mars for 18 years.</p></li>
-    <li class="key"><span class="yr">1609</span><b>Kepler</b><p>Proposes that Mars follows an elliptical orbit.</p></li>
-    <li><span class="yr">1687</span><b>Newton</b><p>Explains Kepler's laws with the gravitational force.</p></li>
-  </ol>
+  <div class="prose">
+    <p>Ptolemy, around 150 AD, and Copernicus, in 1543, thought that planetary orbits were circular. From 1582 to 1600 Tycho Brahe measured the angular positions of Mars. In 1609 Kepler proposed, from Tycho's observations, that Mars follows an elliptical orbit. In 1687 Newton explained Kepler's laws with the gravitational force.</p>
+    <p>KeplerBench asks whether an AI method can make the same discovery. It gives the method observations of the kind Tycho recorded and tests whether the method discovers the law behind them.</p>
 
-  <div class="g3 story">
-    <div><h2>923 observations</h2><p>Tycho's records hold 923 observations of the declination of Mars.</p><p class="kbl">KeplerBench gives a method the observations up to 1593 and tests it on the rest.</p></div>
-    <div><h2>Circles to ellipse</h2><p>Kepler's best circular model differed from Tycho's observations by up to 8 arcmin. He trusted the observations over the 2,000-year-old assumption of circular orbits and adopted an ellipse.</p><p class="kbl">Counterfactual worlds with gravity other than 1/r&sup2; test discovery of an unfamiliar law.</p></div>
-    <div><h2>Correct state variables</h2><p>Tycho recorded only angular positions measured from a moving Earth. From these angles Kepler first had to reconstruct the position of Mars relative to the Sun.</p><p class="kbl">Previously proposed benchmarks such as AI Feynman already supply the state variables to the learner.</p></div>
-  </div>
+    <h2>Three features of the discovery</h2>
+    <p>Three features of Kepler's discovery shape the benchmark.</p>
+    <p>The first is the small number of observations. Tycho's records hold 923 observations of the declination of Mars, which is the angle of the planet north or south of the celestial equator. KeplerBench gives a method the observations up to 1593 and tests it on the rest.</p>
+    <p>The second is the break with an accepted assumption. Kepler's best circular model differed from Tycho's observations by up to 8 arcmin. An arcminute (arcmin) is one sixtieth of a degree, and the full Moon is about 30 arcmin wide. Kepler trusted the observations over the 2,000-year-old assumption of circular orbits and adopted an ellipse. A language model of today has most likely read Kepler's laws, so Mars alone cannot test this step. KeplerBench therefore includes counterfactual worlds with gravity other than 1/r<sup>2</sup>, which test discovery of an unfamiliar law.</p>
+    <p>The third is the choice of state variables. State variables are the quantities in which a law is written, such as the position and velocity of a planet relative to the Sun. Tycho recorded only angular positions measured from a moving Earth. From these angles Kepler first had to reconstruct the position of Mars relative to the Sun. The figure below shows the path of Mars from both viewpoints, and the slider moves from one to the other.</p>
 
-  <div class="g3 mid">
-    <div class="span2">
-      <div class="plate"><img src="hero.svg" width="850" height="334" alt="Seen from Earth, Mars traces retrograde loops. Seen from the Sun, Mars follows an ellipse."></div>
-      <p class="cap">Dots mark the dates of Tycho's observations. A method receives neither view.</p>
-      <div class="box">
-      <h3>Three levels of discovery</h3>
-      <p>A law can be an equation, a neural network or a program, so KeplerBench evaluates its predictions.</p>
-      <ol class="lv">
-        <li><span><i>Prediction</i> of later observations of the same system (this page)</span></li>
-        <li><span><i>Global laws</i>, such as trajectory shapes and conservation laws, that also hold for new systems</span></li>
-        <li><span><i>Local laws</i>, such as Newton's, that predict from the present state alone</span></li>
-      </ol>
+    <figure class="wide mid ifig">
+      <div class="plate">
+        <div class="live">
+          <p class="ft" id="vwTitle" aria-live="polite">Seen from Earth, Mars traces retrograde loops</p>
+          <canvas id="vwCanvas" class="sq" role="img" aria-label="The path of Mars, drawn from a viewpoint that the slider moves from Earth to the Sun. Seen from Earth, Mars traces retrograde loops. Seen from the Sun, Mars follows an ellipse."></canvas>
+          <div class="ctl"><button type="button" id="vwPlay">Play</button><span>Earth</span><input type="range" id="vp" min="0" max="1000" value="0" aria-label="Viewpoint, from Earth to the Sun"><span>Sun</span></div>
+        </div>
+        <noscript><img src="hero.svg" width="850" height="334" alt="Seen from Earth, Mars traces retrograde loops. Seen from the Sun, Mars follows an ellipse."></noscript>
       </div>
-    </div>
+      <figcaption>Dots mark the dates of Tycho's observations. A method receives neither view.</figcaption>
+    </figure>
+
+    <p>Seen from Earth, Mars traces retrograde loops. Seen from the Sun, the same motion is an ellipse. Note that previously proposed benchmarks such as AI Feynman already supply the state variables to the learner, whereas KeplerBench withholds them.</p>
+
+    <h2>The benchmark</h2>
+    <p>KeplerBench contains Tycho's Mars and a set of synthetic worlds. Each synthetic world has a star, a planet and an observer that orbits the star like Earth. Inverse-square worlds follow Newton's 1/r<sup>2</sup> gravity, so orbits are ellipses. Counterfactual worlds have 1/r<sup>p</sup> gravity with a hidden p, so orbits are not ellipses. There are 5,000 training worlds and 50 test worlds of each kind.</p>
+    <p>The figure below shows one synthetic world. Its slider changes p, and the orbit is an ellipse only at p = 2. In every world, a method is given the earlier observations and has to predict the later ones.</p>
+
+    <figure class="wide mid ifig">
+      <div class="plate">
+        <div class="live">
+          <div class="two">
+            <div><p class="ft2">The world, which a method doesn't get</p><canvas id="wOrbit" class="sq" role="img" aria-label="A star at the centre, the orbit of the observer around it and the orbit of the planet. The planet's orbit is an ellipse when p is 2 and is not an ellipse otherwise."></canvas></div>
+            <div><p class="ft2">The angular positions, which a method gets</p><canvas id="wAngle" class="sq" role="img" aria-label="Angular positions of the planet and of the star over time, as measured by the observer. The earlier observations are given and the later ones are to be predicted."></canvas></div>
+          </div>
+          <div class="ctl"><label for="pExp">Gravity 1/r<sup>p</sup></label><input type="range" id="pExp" min="1.8" max="2.2" step="0.01" value="2"></div>
+          <p class="pout" id="pOut" aria-live="polite"></p>
+          <div class="ctl"><label for="tPos">Time</label><input type="range" id="tPos" min="0" max="100" step="1" value="0"></div>
+        </div>
+        <noscript><p class="pout">This figure needs JavaScript.</p></noscript>
+      </div>
+      <figcaption>One synthetic world, computed in the page with the equations of the benchmark's generator. The dashed lines are the directions that the observer measures, to the planet and to the star.</figcaption>
+    </figure>
     <div class="sees">
-      <h3>A method gets</h3>
-      <ul class="yes">
-        <li>Observation epochs</li>
-        <li>Observer-centered angular positions of the planet (and of the star in synthetic worlds)</li>
-      </ul>
-      <h3>It doesn't get</h3>
-      <ul class="no">
-        <li>State variables such as heliocentric position and velocity</li>
-        <li>Orbital elements such as eccentricity</li>
-        <li>Heliocentricity assumption</li>
-      </ul>
-      <div class="box">
-      <h3>Synthetic worlds</h3>
-      <ul class="bl">
-        <li>Each world has a star, a planet and an observer that orbits the star like Earth.</li>
-        <li>Inverse-square worlds follow Newton's 1/r&sup2; gravity, so orbits are ellipses.</li>
-        <li>Counterfactual worlds have 1/r<sup>p</sup> gravity with a hidden p, so orbits are not ellipses.</li>
-        <li>5,000 training and 50 test worlds per family.</li>
-      </ul>
+      <div>
+        <h3>A method gets</h3>
+        <ul class="yes">
+          <li>Observation epochs</li>
+          <li>Observer-centered angular positions of the planet (and of the star in synthetic worlds)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>It doesn't get</h3>
+        <ul class="no">
+          <li>State variables such as heliocentric position and velocity</li>
+          <li>Orbital elements such as eccentricity</li>
+          <li>Heliocentricity assumption</li>
+        </ul>
       </div>
     </div>
-  </div>
 
-  <section class="results" aria-labelledby="s-results">
-    <h2 id="s-results">Results <small>Methods either discover the law or err by hundreds of arcmin</small></h2>
-    <div class="g3">
-      <div class="span2">
-        <div class="plate fig-wrap"><img src="results.svg" width="1177" height="536" loading="lazy" alt="Prediction error of every method on each test world, for inverse-square worlds and counterfactual worlds, with the number of worlds where the law was discovered"></div>
-        <div class="lg" aria-hidden="true"><span style="--c:var(--k-law)">parametric form given</span><span style="--c:var(--k-llm)">LLM agent</span><span style="--c:var(--k-nn)">neural network</span><span style="--c:var(--k-fit)">curve fit or baseline</span><span class="sw">recall suspected</span></div>
-        <div class="ev-wrap"><table class="ev">
-          <thead><tr><th>Method</th><th class="n">Tycho's Mars<span>arcmin</span></th><th class="n">All worlds<span>laws discovered</span></th><th class="n">All worlds<span>median, arcmin</span></th><th class="n">FLOPs</th><th class="n">Tokens</th></tr></thead>
-          <tbody><tr class="law"><td style="--c:var(--k-law)">Force law fit</td><td class="n ok">1.6</td><td class="n ok">99/101</td><td class="n">0.9</td><td class="n"></td><td class="n"></td></tr>
+    <h2>Three levels of discovery</h2>
+    <p>A law can be an equation, a neural network or a program, so KeplerBench evaluates its predictions. It does so at three levels.</p>
+    <ol>
+      <li><i>Prediction</i> of later observations of the same system</li>
+      <li><i>Global laws</i>, such as trajectory shapes and conservation laws, that also hold for new systems</li>
+      <li><i>Local laws</i>, such as Newton's, that predict from the present state alone</li>
+    </ol>
+    <p>The results on this page are for the first level. We say that a method discovers the law of a world when its prediction error on the later observations is below 5 arcmin.</p>
+
+    <h2 id="s-results">Results</h2>
+    <p>We ran 15 methods on the 100 test worlds and on Tycho's Mars. Two of them are given the parametric form of the law, which is the law with its constants left free, and only fit the constants. The Kepler ellipse fits an elliptical orbit, and the force law fit fits 1/r<sup>p</sup> gravity with p left free. The other methods have to discover the parametric form themselves. They are LLM agents, which write and run code to make their predictions, neural networks, curve fits and a symbolic regression method.</p>
+
+    <figure class="wide ifig">
+      <div class="plate">
+        <div class="live">
+          <div class="tabs" id="stripTabs" hidden><button type="button" aria-pressed="true">Inverse-square worlds</button><button type="button" aria-pressed="false">Counterfactual worlds</button></div>
+          <div id="strip"></div>
+          <p class="readout" id="stripRead" aria-live="polite">Hover over a method, or tap it, to read its numbers.</p>
+        </div>
+        <noscript><div class="fig-wrap"><img src="results.svg" width="1177" height="536" alt="Prediction error of every method on each test world, for inverse-square worlds and counterfactual worlds, with the number of worlds where the law was discovered"></div></noscript>
+      </div>
+      <div class="lg" aria-hidden="true"><span style="--c:var(--k-law)">parametric form given</span><span style="--c:var(--k-llm)">LLM agent</span><span style="--c:var(--k-nn)">neural network</span><span style="--c:var(--k-fit)">curve fit or baseline</span><span class="sw">recall suspected</span></div>
+      <figcaption>Prediction error of each method on each test world. Each dot is one world, and the fractions count the worlds where the law was discovered.</figcaption>
+    </figure>
+
+    <p>Methods either discover the law or err by hundreds of arcmin.</p>
+    <p>Fitting a given parametric form is easy but discovering the right parametric form is hard. The force law fit discovers the law in 99 of the 101 worlds. The Kepler ellipse discovers it in 49 of the 50 inverse-square worlds and on Tycho's Mars, but in none of the counterfactual worlds, where orbits are not ellipses.</p>
+    <p>No neural network discovers the law, whether pretrained or trained on thousands of synthetic worlds. We tested an MLP and a video transformer trained on the synthetic worlds, and two pretrained models, V-JEPA 2 for video and Chronos-3 for time series. Their median errors are all in the hundreds of arcmin.</p>
+    <p>Curve fits and epicycles fit the training observations but do not extrapolate. On Tycho's Mars, the Gaussian process fits the observations up to 1593 with an error of 1.2 arcmin and predicts the later ones with an error of 829 arcmin. It discovers the law in 1 of the 101 worlds, and epicycles in none.</p>
+    <p>Symbolic regression on raw angles discovers no law. AI Feynman searches for an equation that fits the observations, and it discovers the law in none of the 101 worlds. Its own benchmark supplies the state variables, whereas here the inputs are angular positions.</p>
+    <p>The best LLM agents discover the law on every task they ran but also predict Mars without observations, which suggests recall. The LLM agents ran on 11 of the 101 worlds. Claude Opus 5.5 and GPT-6.2 Sol discover the law in all 11, including the 5 counterfactual worlds. Claude Sonnet 5.5 discovers it in 6, Claude Haiku 5.5 in 4 and Qwen3.5 9B in none.</p>
+    <p>The table gives the numbers for every method, with its compute in floating-point operations (FLOPs) and, for LLM agents, the tokens used.</p>
+
+    <figure class="wide mid">
+      <div class="ev-wrap"><table class="ev">
+        <thead><tr><th>Method</th><th class="n">Tycho's Mars<span>arcmin</span></th><th class="n">All worlds<span>laws discovered</span></th><th class="n">All worlds<span>median, arcmin</span></th><th class="n">FLOPs</th><th class="n">Tokens</th></tr></thead>
+        <tbody><tr class="law"><td style="--c:var(--k-law)">Force law fit</td><td class="n ok">1.6</td><td class="n ok">99/101</td><td class="n">0.9</td><td class="n"></td><td class="n"></td></tr>
           <tr class="law"><td style="--c:var(--k-law)">Kepler ellipse</td><td class="n ok">1.2</td><td class="n ok">50/101</td><td class="n">45</td><td class="n"></td><td class="n"></td></tr>
           <tr class="llm"><td style="--c:var(--k-llm)">Claude Opus 5.5</td><td class="n ok">1.3</td><td class="n ok">11/11</td><td class="n">0.8</td><td class="n">~2&times;10<sup>18</sup></td><td class="n">7.8M</td></tr>
           <tr class="llm"><td style="--c:var(--k-llm)">Claude Sonnet 5.5</td><td class="n">612</td><td class="n ok">6/11</td><td class="n">1.5</td><td class="n">~3&times;10<sup>17</sup></td><td class="n">5.0M</td></tr>
@@ -222,27 +262,13 @@
           <tr class="fit"><td style="--c:var(--k-fit)">Epicycles</td><td class="n">593</td><td class="n">0/101</td><td class="n">3,096</td><td class="n">3.2&times;10<sup>10</sup></td><td class="n"></td></tr>
           <tr class="fit"><td style="--c:var(--k-fit)">AI Feynman</td><td class="n">1,106</td><td class="n">0/101</td><td class="n">2,551</td><td class="n">1.3&times;10<sup>14</sup></td><td class="n"></td></tr>
           <tr class="ctl"><td style="--c:var(--k-fit)">Training mean</td><td class="n">971</td><td class="n">0/101</td><td class="n">4,561</td><td class="n">1.6&times;10<sup>5</sup></td><td class="n"></td></tr></tbody>
-        </table></div>
-        <p class="cap" style="text-align:left">All worlds are the 100 test worlds and Tycho's Mars. LLM agents ran on 11 of them. ~ unofficial estimate.</p>
-      </div>
-      <div class="side">
-        <h3>Conclusions</h3>
-        <ul class="concl">
-        <li style="--c:var(--k-law)">Fitting a given parametric form is easy but discovering the right parametric form is hard.</li>
-        <li style="--c:var(--k-nn)">No neural network discovers the law, whether pretrained or trained on thousands of synthetic worlds.</li>
-        <li style="--c:var(--k-fit)">Curve fits and epicycles fit the training observations but do not extrapolate.</li>
-        <li style="--c:var(--k-fit)">Symbolic regression on raw angles discovers no law.</li>
-        <li style="--c:var(--k-llm)">The best LLM agents discover the law on every task they ran but also predict Mars without observations, which suggests recall.</li>
-        </ul>
-        <h3>Limitations and future work</h3>
-        <ul class="bl">
-          <li>We cannot yet separate recall from reasoning in language models.</li>
-          <li>Isolate memory and intelligence using mechanistic interpretability and machine unlearning for testing SOTA LLMs on historic scientific benchmarks.</li>
-          <li>Extend benchmark to other scientific discoveries.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+      </table></div>
+      <figcaption>All worlds are the 100 test worlds and Tycho's Mars. LLM agents ran on 11 of them. ~ unofficial estimate.</figcaption>
+    </figure>
+
+    <h2>Limitations and future work</h2>
+    <p>We cannot yet separate recall from reasoning in language models. Future work is to isolate memory and intelligence using mechanistic interpretability and machine unlearning, for testing SOTA LLMs on historic scientific benchmarks. We also plan to extend the benchmark to other scientific discoveries.</p>
+  </div>
 
   <section class="cite" aria-label="Citation and contact">
     <p class="section-label" id="cite">BibTeX</p>
@@ -259,16 +285,183 @@
     <p>Please refer to the <a href="https://github.com/Neural-Continuity-Labs/keplerbench">code</a> for more details, and send questions or entries to <a href="mailto:akash.malhotra@neuralcontinuitylabs.com">akash.malhotra@neuralcontinuitylabs.com</a>.</p>
     <p class="note">For the methods of the workshop paper, the Tycho's Mars column uses the corrected reduction of version 0.3.1 and replaces Table 2 as printed in the paper.</p>
   </section>
+</article>
 </div>
 </main>
+<script type="application/json" id="kb-data">{"tau":5,"rows":[{"label":"Force law fit","kind":"law","tycho":"1.6","inv":[0.841,0.227,1.64,0.971,0.119,0.21,1.1,0.978,0.276,1.04,1.39,0.613,1.69,3.1,3.36,1.06,0.361,1.17,0.305,1.15,0.937,1.4,1.35,0.892,0.377,1.47,1.56,1.33,2.09,0.0629,0.656,3.0,0.201,0.735,1.07,1.23,0.27,1.22,0.719,0.891,0.0406,0.51,1.45,0.374,1.07,1.01,0.676,1.1,0.235,0.818],"n_inv":50,"cf":[0.39,1.01,0.799,0.288,1.28,0.409,0.819,0.698,1.56,0.0787,0.509,0.585,0.455,2460.0,0.828,0.745,0.39,0.876,1.23,1.33,0.852,0.226,1.08,1.28,0.354,0.975,0.277,2170.0,0.243,0.828,0.304,0.418,0.916,0.372,1.15,0.0397,1.33,0.669,0.407,1.25,0.547,1.39,0.0825,0.506,1.16,1.06,1.01,2.11,0.899,0.84],"n_cf":50},{"label":"Kepler ellipse","kind":"law","tycho":"1.2","inv":[0.498,0.269,1.37,1.12,0.0544,0.208,0.903,3880.0,0.0871,1.08,1.82,0.231,1.56,1.03,2.29,1.07,0.295,1.26,0.256,1.02,0.284,1.17,1.26,0.785,0.425,1.82,1.24,1.34,0.866,0.00648,0.639,3.23,0.0793,0.685,0.196,1.22,0.336,1.31,0.6,0.821,0.0317,0.365,0.949,0.391,1.1,0.929,0.545,1.29,0.214,0.75],"n_inv":50,"cf":[101.0,200.0,240.0,89.3,231.0,223.0,243.0,107.0,217.0,194.0,289.0,104.0,306.0,3430.0,206.0,670.0,102.0,163.0,361.0,216.0,233.0,67.2,44.5,5910.0,161.0,352.0,849.0,2500.0,452.0,202.0,260.0,371.0,141.0,197.0,148.0,137.0,1730.0,317.0,139.0,794.0,1710.0,144.0,89.0,263.0,712.0,700.0,148.0,356.0,307.0,187.0],"n_cf":50},{"label":"Claude Opus 5.5","kind":"llm","tycho":"1.3","inv":[0.498,0.179,1.48,1.12,0.0613],"n_inv":5,"cf":[0.0146,1.06,0.799,0.286,1.2],"n_cf":5},{"label":"Claude Sonnet 5.5","kind":"llm","tycho":"612","inv":[0.481,0.179,1.48,1.12,0.0823],"n_inv":5,"cf":[0.0146,193.0,9.48,12.5,1960.0],"n_cf":5},{"label":"Claude Haiku 5.5","kind":"llm","tycho":"971","inv":[2760.0,0.269,1.42,1.13,0.0823],"n_inv":5,"cf":[187.0,29.8,285.0,37.7,114.0],"n_cf":5},{"label":"GPT-6.2 Sol","kind":"llm","tycho":"1.2","inv":[0.526,0.146,1.29,0.96,0.0634],"n_inv":5,"cf":[0.00453,1.1,0.799,0.286,1.29],"n_cf":5},{"label":"Qwen3.5 9B","kind":"llm","tycho":"1,232","inv":[5160.0,6680.0,5590.0,2030.0,1300.0],"n_inv":5,"cf":[2650.0,2120.0,2750.0],"n_cf":5},{"label":"MLP","kind":"nn","tycho":"1,411","inv":[3590.0,604.0,72.0,1650.0,53.3,204.0,419.0,5650.0,522.0,72.9,1570.0,1110.0,1650.0,771.0,3930.0,619.0,2060.0,189.0,1620.0,106.0,317.0,197.0,1180.0,190.0,3430.0,5820.0,6310.0,41.9,793.0,77.8,707.0,4260.0,457.0,723.0,1190.0,4450.0,293.0,2190.0,2570.0,2310.0,111.0,4090.0,159.0,45.9,217.0,457.0,384.0,124.0,503.0,2860.0],"n_inv":50,"cf":[1710.0,242.0,1530.0,645.0,180.0,2340.0,106.0,102.0,275.0,383.0,775.0,852.0,109.0,38.4,272.0,2190.0,482.0,119.0,4170.0,998.0,1160.0,40.6,50.8,590.0,365.0,124.0,2370.0,248.0,3520.0,494.0,927.0,122.0,335.0,539.0,82.0,572.0,5650.0,4330.0,309.0,527.0,2530.0,1080.0,361.0,1620.0,1090.0,680.0,975.0,4900.0,74.5,194.0],"n_cf":50},{"label":"Video transformer","kind":"nn","tycho":"1,071","inv":[825.0,146.0,922.0,461.0,352.0,200.0,174.0,570.0,518.0,134.0,373.0,220.0,4380.0,712.0,538.0,844.0,932.0,173.0,3300.0,351.0,459.0,322.0,474.0,259.0,397.0,3790.0,4110.0,270.0,120.0,901.0,90.0,1100.0,212.0,1040.0,8730.0,290.0,449.0,371.0,514.0,140.0,330.0,6370.0,141.0,333.0,550.0,1260.0,1350.0,240.0,572.0,383.0],"n_inv":50,"cf":[1550.0,167.0,1800.0,1180.0,2190.0,270.0,2830.0,630.0,386.0,271.0,679.0,384.0,442.0,3670.0,119.0,831.0,429.0,112.0,432.0,873.0,983.0,691.0,4180.0,424.0,2530.0,8920.0,675.0,6010.0,796.0,2010.0,674.0,128.0,404.0,3480.0,92.8,852.0,6390.0,554.0,83.6,445.0,622.0,869.0,895.0,856.0,1920.0,1220.0,334.0,273.0,324.0,283.0],"n_cf":50},{"label":"V-JEPA 2","kind":"nn","tycho":"972","inv":[2720.0,482.0,992.0,1220.0,365.0,242.0,3740.0,3920.0,1850.0,254.0,2040.0,1090.0,682.0,2000.0,1380.0,1950.0,7560.0,103.0,2700.0,424.0,2660.0,753.0,2570.0,269.0,2510.0,1790.0,4670.0,585.0,2310.0,420.0,2610.0,923.0,581.0,644.0,6720.0,450.0,163.0,2800.0,4990.0,2480.0,672.0,1700.0,140.0,134.0,303.0,453.0,2760.0,126.0,177.0,1380.0],"n_inv":50,"cf":[2090.0,1090.0,2140.0,353.0,1080.0,2710.0,957.0,408.0,277.0,1250.0,646.0,353.0,548.0,524.0,560.0,703.0,980.0,760.0,2890.0,752.0,866.0,1860.0,1030.0,764.0,907.0,225.0,702.0,2700.0,346.0,1660.0,3380.0,1610.0,245.0,852.0,1160.0,438.0,3480.0,3500.0,407.0,390.0,1790.0,1990.0,443.0,513.0,5040.0,399.0,539.0,618.0,363.0,375.0],"n_cf":50},{"label":"Chronos-3 (timeseries)","kind":"nn","tycho":"42","inv":[1640.0,277.0,617.0,515.0,533.0,2600.0,477.0,337.0,21.5,808.0,21.6,6020.0,1420.0,456.0,2590.0,32.4,221.0,423.0,5270.0,485.0,35.0,352.0,717.0,115.0,1820.0,5160.0,3600.0,689.0,421.0,410.0,975.0,3490.0,3000.0,821.0,9360.0,117.0,2860.0,178.0,1000.0,140.0,3040.0,6650.0,690.0,718.0,574.0,292.0,142.0,696.0,1190.0,563.0],"n_inv":50,"cf":[116.0,85.6,364.0,577.0,1530.0,640.0,181.0,4500.0,742.0,1600.0,31.5,746.0,1000.0,21.3,33.5,253.0,407.0,99.6,233.0,806.0,242.0,89.7,164.0,748.0,20.5,43.5,1470.0,129.0,1220.0,51.0,139.0,141.0,200.0,50.5,157.0,1320.0,1540.0,203.0,129.0,598.0,1250.0,83.5,15.6,396.0,378.0,491.0,120.0,759.0,96.5,119.0],"n_cf":50},{"label":"Gaussian process","kind":"fit","tycho":"829","inv":[7070.0,329.0,178.0,1420.0,113.0,767.0,450.0,994.0,196.0,527.0,23.1,7970.0,701.0,2250.0,3320.0,1.28,2330.0,2690.0,4620.0,306.0,430.0,1040.0,3210.0,54.7,679.0,3180.0,3390.0,144.0,4080.0,298.0,152.0,3500.0,809.0,86.5,10400.0,104.0,1840.0,418.0,2760.0,25.9,822.0,5710.0,1330.0,534.0,123.0,88.5,509.0,202.0,1270.0,5330.0],"n_inv":50,"cf":[2260.0,2250.0,232.0,1030.0,211.0,76.3,2010.0,209.0,48.1,792.0,478.0,1360.0,426.0,685.0,2440.0,1330.0,1410.0,2740.0,232.0,94.8,348.0,27.5,2450.0,2430.0,2100.0,1600.0,1800.0,339.0,263.0,538.0,280.0,812.0,943.0,2720.0,1860.0,404.0,1110.0,142.0,299.0,221.0,630.0,2200.0,1150.0,127.0,326.0,61.2,638.0,4680.0,192.0,271.0],"n_cf":50},{"label":"Epicycles","kind":"fit","tycho":"593","inv":[4840.0,231.0,366.0,4220.0,534.0,1000.0,4400.0,1180.0,29.9,1600.0,24.3,4090.0,4340.0,435.0,4290.0,5.34,544.0,3990.0,5060.0,157.0,670.0,438.0,4620.0,73.7,580.0,3950.0,5480.0,575.0,5220.0,4640.0,4840.0,4650.0,4660.0,234.0,3420.0,83.9,3390.0,1500.0,4960.0,52.4,197.0,4740.0,2460.0,3140.0,3810.0,201.0,668.0,3240.0,4800.0,3390.0],"n_inv":50,"cf":[2460.0,6490.0,233.0,531.0,3560.0,145.0,2370.0,358.0,183.0,4780.0,3100.0,5270.0,3930.0,1090.0,4830.0,4600.0,4780.0,5840.0,1440.0,396.0,1440.0,1230.0,4910.0,3900.0,4990.0,1940.0,251.0,3700.0,164.0,1180.0,1310.0,4280.0,3250.0,4740.0,3640.0,3680.0,4170.0,5260.0,4140.0,966.0,5140.0,5800.0,4780.0,206.0,437.0,2940.0,2930.0,3510.0,2330.0,1110.0],"n_cf":50},{"label":"AI Feynman","kind":"fit","tycho":"1,106","inv":[9280.0,3660.0,2220.0,3840.0,5370.0,5830.0,1170.0,7610.0,6980.0,820.0,1930.0,4800.0,3160.0,4250.0,7790.0,2340.0,1740.0,9030.0,6130.0,1650.0,669.0,1720.0,6950.0,1860.0,2300.0,6620.0,6960.0,8900.0,9080.0,1320.0,6390.0,6560.0,4720.0,608.0,4490.0,947.0,1280.0,1120.0,8680.0,2370.0,4880.0,5520.0,4680.0,332.0,1700.0,2550.0,6180.0,4700.0,5240.0],"n_inv":50,"cf":[445.0,870.0,3750.0,3710.0,182.0,6680.0,977.0,3900.0,7240.0,5760.0,290.0,1480.0,1490.0,286.0,938.0,1170.0,332.0,606.0,7350.0,2840.0,722.0,7770.0,313.0,4650.0,493.0,252.0,3810.0,358.0,660.0,369.0,6020.0,2730.0,2830.0,549.0,364.0,5400.0,3860.0,2270.0,1630.0,5870.0,5880.0,509.0,432.0,1200.0,1200.0,1710.0,1040.0,7940.0,6250.0,1850.0],"n_cf":50},{"label":"Training mean","kind":"ctl","tycho":"971","inv":[2170.0,9680.0,7840.0,3050.0,8560.0,9150.0,1780.0,7160.0,1680.0,3260.0,2250.0,6220.0,8890.0,3780.0,7870.0,2540.0,5090.0,4330.0,5340.0,4830.0,1100.0,6500.0,6760.0,7910.0,7070.0,4390.0,1610.0,7080.0,1500.0,6070.0,4560.0,5730.0,5350.0,8690.0,3270.0,4790.0,7670.0,3800.0,1090.0,7070.0,8620.0,5240.0,4760.0,3320.0,6590.0,2010.0,5470.0,7300.0,6610.0,4710.0],"n_inv":50,"cf":[2530.0,4170.0,2530.0,3730.0,8210.0,5950.0,2230.0,7940.0,8920.0,2210.0,2540.0,7220.0,5660.0,3040.0,2480.0,3780.0,5300.0,3940.0,3120.0,5500.0,7670.0,4100.0,2120.0,4670.0,2500.0,2150.0,4440.0,2900.0,7580.0,2900.0,3030.0,3160.0,3560.0,2060.0,3970.0,8180.0,4190.0,2840.0,3350.0,7900.0,7390.0,3950.0,2340.0,7860.0,5550.0,3830.0,2250.0,6360.0,6520.0,7110.0],"n_cf":50}],"world":{"mu":1.0,"R":1.4,"e":0.25,"ph":0.4,"Ro":1.0,"pho":0.0,"T":40.0,"n":480,"sub":12,"train":0.7,"pmin":1.8,"pmax":2.2},"orbits":{"step":4.0,"mars":[[-0.707,-1.34],[-0.655,-1.361],[-0.602,-1.379],[-0.548,-1.396],[-0.493,-1.411],[-0.438,-1.424],[-0.382,-1.434],[-0.325,-1.443],[-0.268,-1.45],[-0.21,-1.454],[-0.153,-1.456],[-0.095,-1.456],[-0.036,-1.454],[0.022,-1.449],[0.08,-1.443],[0.138,-1.434],[0.196,-1.423],[0.254,-1.409],[0.311,-1.393],[0.367,-1.375],[0.423,-1.355],[0.479,-1.332],[0.533,-1.308],[0.587,-1.281],[0.639,-1.252],[0.691,-1.22],[0.741,-1.187],[0.79,-1.152],[0.838,-1.114],[0.884,-1.075],[0.929,-1.034],[0.972,-0.991],[1.014,-0.946],[1.053,-0.9],[1.091,-0.851],[1.126,-0.802],[1.16,-0.751],[1.192,-0.699],[1.221,-0.645],[1.249,-0.59],[1.274,-0.534],[1.297,-0.478],[1.317,-0.42],[1.335,-0.362],[1.351,-0.303],[1.364,-0.243],[1.375,-0.183],[1.384,-0.123],[1.39,-0.062],[1.393,-0.002],[1.394,0.059],[1.393,0.12],[1.389,0.18],[1.383,0.24],[1.375,0.3],[1.364,0.359],[1.351,0.417],[1.335,0.475],[1.318,0.532],[1.298,0.588],[1.276,0.643],[1.252,0.698],[1.226,0.751],[1.199,0.802],[1.169,0.853],[1.137,0.902],[1.104,0.95],[1.069,0.996],[1.032,1.041],[0.994,1.085],[0.954,1.126],[0.913,1.166],[0.87,1.205],[0.827,1.241],[0.782,1.276],[0.736,1.309],[0.689,1.34],[0.641,1.37],[0.592,1.397],[0.542,1.423],[0.492,1.446],[0.441,1.468],[0.389,1.488],[0.337,1.506],[0.285,1.522],[0.232,1.536],[0.179,1.548],[0.125,1.558],[0.071,1.566],[0.018,1.572],[-0.036,1.576],[-0.09,1.579],[-0.143,1.579],[-0.196,1.578],[-0.25,1.575],[-0.302,1.57],[-0.355,1.563],[-0.407,1.555],[-0.459,1.544],[-0.51,1.532],[-0.56,1.518],[-0.61,1.503],[-0.66,1.485],[-0.708,1.466],[-0.756,1.446],[-0.803,1.424],[-0.849,1.4],[-0.894,1.375],[-0.938,1.349],[-0.981,1.321],[-1.023,1.291],[-1.064,1.261],[-1.104,1.228],[-1.143,1.195],[-1.181,1.16],[-1.217,1.125],[-1.252,1.088],[-1.286,1.049],[-1.318,1.01],[-1.35,0.97],[-1.379,0.929],[-1.408,0.886],[-1.434,0.843],[-1.46,0.799],[-1.484,0.755],[-1.506,0.709],[-1.527,0.663],[-1.546,0.616],[-1.564,0.568],[-1.58,0.52],[-1.594,0.471],[-1.607,0.422],[-1.618,0.372],[-1.628,0.322],[-1.635,0.272],[-1.642,0.221],[-1.646,0.17],[-1.649,0.119],[-1.65,0.068],[-1.649,0.017],[-1.646,-0.035],[-1.642,-0.086],[-1.636,-0.137],[-1.628,-0.188],[-1.619,-0.239],[-1.607,-0.289],[-1.594,-0.34],[-1.58,-0.389],[-1.563,-0.439],[-1.545,-0.488],[-1.525,-0.536],[-1.503,-0.584],[-1.48,-0.631],[-1.455,-0.678],[-1.428,-0.723],[-1.4,-0.768],[-1.37,-0.812],[-1.338,-0.855],[-1.305,-0.897],[-1.27,-0.938],[-1.234,-0.978],[-1.196,-1.016],[-1.157,-1.053],[-1.117,-1.089],[-1.074,-1.124],[-1.031,-1.157],[-0.986,-1.189],[-0.94,-1.219],[-0.893,-1.248],[-0.845,-1.275],[-0.795,-1.301],[-0.745,-1.324],[-0.693,-1.346],[-0.641,-1.366],[-0.588,-1.384],[-0.533,-1.4],[-0.478,-1.414],[-0.423,-1.427],[-0.367,-1.437],[-0.31,-1.445],[-0.253,-1.451],[-0.195,-1.455],[-0.137,-1.456],[-0.079,-1.456],[-0.021,-1.453],[0.037,-1.448],[0.095,-1.441],[0.153,-1.431],[0.211,-1.419],[0.269,-1.405],[0.326,-1.389],[0.382,-1.37],[0.438,-1.349],[0.493,-1.326],[0.547,-1.301],[0.601,-1.273],[0.653,-1.244],[0.704,-1.212],[0.754,-1.178],[0.803,-1.142],[0.851,-1.104],[0.896,-1.064],[0.941,-1.023],[0.983,-0.979],[1.024,-0.934],[1.063,-0.887],[1.1,-0.839],[1.136,-0.789],[1.169,-0.737],[1.2,-0.685],[1.229,-0.631],[1.256,-0.576],[1.28,-0.519],[1.302,-0.462],[1.322,-0.405],[1.339,-0.346],[1.355,-0.287],[1.367,-0.227],[1.378,-0.167],[1.385,-0.107],[1.391,-0.046],[1.394,0.015],[1.394,0.075],[1.392,0.136],[1.388,0.196],[1.381,0.256],[1.372,0.315],[1.361,0.374],[1.347,0.433],[1.331,0.49],[1.313,0.547],[1.293,0.603],[1.27,0.658],[1.246,0.712],[1.219,0.764],[1.191,0.816],[1.161,0.866],[1.128,0.915],[1.095,0.962],[1.059,1.008],[1.022,1.053],[0.983,1.096],[0.943,1.137],[0.902,1.177],[0.859,1.214],[0.815,1.251],[0.77,1.285],[0.724,1.317],[0.676,1.348],[0.628,1.377],[0.579,1.404],[0.529,1.429],[0.479,1.452],[0.427,1.473],[0.376,1.493],[0.323,1.51],[0.271,1.525],[0.218,1.539],[0.164,1.55],[0.111,1.56],[0.057,1.568],[0.004,1.573],[-0.05,1.577],[-0.104,1.579],[-0.157,1.579],[-0.211,1.577],[-0.264,1.574],[-0.316,1.568],[-0.369,1.561],[-0.421,1.552],[-0.472,1.541],[-0.523,1.528],[-0.574,1.514],[-0.623,1.498],[-0.672,1.48],[-0.721,1.461],[-0.768,1.44],[-0.815,1.418],[-0.861,1.394],[-0.906,1.368],[-0.95,1.341],[-0.993,1.313],[-1.034,1.283],[-1.075,1.252],[-1.115,1.22],[-1.153,1.186],[-1.191,1.151],[-1.227,1.115],[-1.261,1.078],[-1.295,1.039],[-1.327,1.0],[-1.358,0.959],[-1.387,0.918],[-1.415,0.875],[-1.441,0.832],[-1.466,0.788],[-1.49,0.743],[-1.512,0.697],[-1.532,0.65],[-1.551,0.603],[-1.568,0.555],[-1.584,0.507],[-1.598,0.458],[-1.61,0.409],[-1.621,0.359],[-1.63,0.309],[-1.637,0.258],[-1.643,0.208],[-1.647,0.157],[-1.649,0.106],[-1.65,0.054],[-1.648,0.003],[-1.645,-0.048],[-1.641,-0.099],[-1.634,-0.15],[-1.626,-0.201],[-1.616,-0.252],[-1.604,-0.303],[-1.591,-0.353],[-1.575,-0.402],[-1.558,-0.452],[-1.54,-0.501],[-1.519,-0.549],[-1.497,-0.596],[-1.473,-0.643],[-1.448,-0.69],[-1.421,-0.735],[-1.392,-0.78],[-1.362,-0.823],[-1.33,-0.866],[-1.296,-0.908],[-1.261,-0.948],[-1.224,-0.988],[-1.186,-1.026],[-1.147,-1.063],[-1.106,-1.099],[-1.063,-1.133],[-1.019,-1.166],[-0.974,-1.197],[-0.928,-1.227],[-0.881,-1.255],[-0.832,-1.282],[-0.782,-1.307],[-0.731,-1.33],[-0.68,-1.351],[-0.627,-1.371],[-0.573,-1.389],[-0.519,-1.404],[-0.464,-1.418],[-0.408,-1.43],[-0.352,-1.439],[-0.295,-1.447],[-0.237,-1.452],[-0.18,-1.455],[-0.122,-1.456],[-0.064,-1.455],[-0.006,-1.452],[0.053,-1.446],[0.111,-1.438],[0.169,-1.428],[0.226,-1.416],[0.284,-1.401],[0.341,-1.384],[0.397,-1.365],[0.453,-1.343],[0.508,-1.32],[0.562,-1.294],[0.615,-1.266],[0.667,-1.235],[0.718,-1.203],[0.767,-1.169],[0.816,-1.132],[0.863,-1.094],[0.908,-1.053],[0.952,-1.011],[0.994,-0.967],[1.035,-0.922],[1.073,-0.874],[1.11,-0.825],[1.145,-0.775],[1.177,-0.723],[1.208,-0.67],[1.236,-0.616],[1.262,-0.561],[1.286,-0.504],[1.308,-0.447],[1.327,-0.389],[1.344,-0.33],[1.358,-0.271],[1.37,-0.211],[1.38,-0.151],[1.387,-0.091],[1.392,-0.03],[1.394,0.031],[1.394,0.091],[1.391,0.152],[1.386,0.212],[1.379,0.272],[1.369,0.331],[1.357,0.39],[1.343,0.448],[1.326,0.505],[1.308,0.562],[1.287,0.618],[1.264,0.672],[1.239,0.726],[1.212,0.778],[1.183,0.829],[1.152,0.879],[1.12,0.928],[1.085,0.975],[1.049,1.02],[1.012,1.064],[0.973,1.107],[0.932,1.148],[0.891,1.187],[0.847,1.224],[0.803,1.26],[0.758,1.294],[0.711,1.326],[0.664,1.356],[0.615,1.384],[0.566,1.411],[0.516,1.435],[0.465,1.458],[0.414,1.479],[0.362,1.497],[0.309,1.514],[0.257,1.529],[0.204,1.542],[0.15,1.553],[0.097,1.562],[0.043,1.569],[-0.011,1.575],[-0.064,1.578],[-0.118,1.579],[-0.171,1.579],[-0.225,1.577],[-0.278,1.573],[-0.33,1.567],[-0.383,1.559],[-0.434,1.549],[-0.486,1.538],[-0.537,1.525],[-0.587,1.51],[-0.636,1.494],[-0.685,1.476],[-0.733,1.456],[-0.781,1.435],[-0.827,1.412],[-0.873,1.387],[-0.917,1.361],[-0.961,1.334],[-1.004,1.305],[-1.045,1.275],[-1.086,1.244],[-1.125,1.211],[-1.163,1.177],[-1.2,1.142],[-1.236,1.105],[-1.27,1.068],[-1.303,1.029],[-1.335,0.989],[-1.365,0.948],[-1.394,0.906],[-1.422,0.864],[-1.448,0.82],[-1.473,0.776],[-1.496,0.731],[-1.517,0.685],[-1.537,0.638],[-1.556,0.591],[-1.572,0.543],[-1.588,0.494],[-1.601,0.445],[-1.613,0.396],[-1.623,0.346],[-1.632,0.296],[-1.639,0.245],[-1.644,0.194],[-1.648,0.143],[-1.649,0.092],[-1.649,0.041],[-1.648,-0.01],[-1.644,-0.062],[-1.639,-0.113],[-1.632,-0.164],[-1.623,-0.215],[-1.613,-0.266],[-1.601,-0.316],[-1.587,-0.366],[-1.571,-0.416],[-1.554,-0.465],[-1.534,-0.513],[-1.514,-0.562],[-1.491,-0.609],[-1.467,-0.656],[-1.441,-0.702],[-1.413,-0.747],[-1.384,-0.791],[-1.353,-0.835],[-1.321,-0.877],[-1.287,-0.919],[-1.251,-0.959],[-1.214,-0.998],[-1.176,-1.036],[-1.136,-1.073],[-1.094,-1.108],[-1.052,-1.142],[-1.008,-1.174],[-0.962,-1.205],[-0.916,-1.235],[-0.868,-1.263],[-0.819,-1.289],[-0.769,-1.313],[-0.718,-1.336],[-0.666,-1.357],[-0.613,-1.376],[-0.559,-1.393],[-0.504,-1.408],[-0.449,-1.421],[-0.393,-1.432],[-0.337,-1.441],[-0.28,-1.448],[-0.222,-1.453],[-0.164,-1.456],[-0.107,-1.456],[-0.048,-1.455],[0.01,-1.451],[0.068,-1.444],[0.126,-1.436],[0.184,-1.425],[0.242,-1.412],[0.299,-1.397],[0.356,-1.379],[0.412,-1.359],[0.467,-1.337],[0.522,-1.313],[0.576,-1.286],[0.629,-1.258],[0.68,-1.227],[0.731,-1.194],[0.78,-1.159],[0.828,-1.122],[0.875,-1.083],[0.92,-1.042],[0.963,-1.0],[1.005,-0.955],[1.045,-0.909],[1.083,-0.862],[1.119,-0.812],[1.153,-0.762],[1.185,-0.709],[1.215,-0.656],[1.243,-0.602],[1.269,-0.546],[1.292,-0.489],[1.313,-0.432],[1.332,-0.374],[1.348,-0.315],[1.362,-0.255],[1.373,-0.195],[1.382,-0.135],[1.388,-0.075],[1.393,-0.014],[1.394,0.047],[1.393,0.107],[1.39,0.168],[1.385,0.228],[1.377,0.287],[1.366,0.347],[1.354,0.405],[1.339,0.463],[1.322,0.52],[1.302,0.577],[1.281,0.632],[1.257,0.687],[1.232,0.74],[1.204,0.792],[1.175,0.843],[1.144,0.892],[1.111,0.94],[1.076,0.987],[1.04,1.032],[1.002,1.076],[0.962,1.118],[0.921,1.158],[0.879,1.197],[0.836,1.234],[0.791,1.269],[0.745,1.302],[0.699,1.334],[0.651,1.364],[0.602,1.391],[0.553,1.417],[0.502,1.442],[0.452,1.464],[0.4,1.484],[0.348,1.502],[0.296,1.518],[0.243,1.533],[0.19,1.545],[0.136,1.556],[0.083,1.564],[0.029,1.571],[-0.025,1.576],[-0.078,1.579],[-0.132,1.58],[-0.185,1.579],[-0.239,1.576],[-0.292,1.571],[-0.344,1.565],[-0.396,1.556],[-0.448,1.546],[-0.499,1.535],[-0.55,1.521],[-0.6,1.506],[-0.649,1.489],[-0.698,1.47],[-0.746,1.45],[-0.793,1.429],[-0.839,1.405],[-0.885,1.381],[-0.929,1.354],[-0.972,1.327],[-1.015,1.297],[-1.056,1.267],[-1.096,1.235],[-1.135,1.202],[-1.173,1.168],[-1.21,1.132],[-1.245,1.095],[-1.279,1.057],[-1.312,1.018],[-1.343,0.978],[-1.373,0.937],[-1.402,0.895],[-1.429,0.852],[-1.455,0.809],[-1.479,0.764],[-1.502,0.718],[-1.523,0.672],[-1.542,0.625],[-1.56,0.578],[-1.577,0.53],[-1.591,0.481],[-1.605,0.432],[-1.616,0.383],[-1.626,0.333],[-1.634,0.282],[-1.64,0.232],[-1.645,0.181],[-1.648,0.13],[-1.65,0.079],[-1.649,0.027],[-1.647,-0.024],[-1.643,-0.075],[-1.637,-0.126],[-1.63,-0.177],[-1.621,-0.228],[-1.61,-0.279],[-1.597,-0.329],[-1.583,-0.379],[-1.567,-0.429],[-1.549,-0.478],[-1.529,-0.526],[-1.508,-0.574],[-1.485,-0.621],[-1.46,-0.668],[-1.434,-0.714],[-1.406,-0.759],[-1.376,-0.803],[-1.345,-0.846],[-1.312,-0.888],[-1.278,-0.929],[-1.242,-0.969],[-1.204,-1.008],[-1.165,-1.046],[-1.125,-1.082],[-1.083,-1.117],[-1.04,-1.151],[-0.996,-1.183],[-0.95,-1.213],[-0.903,-1.242],[-0.855,-1.27],[-0.806,-1.295],[-0.755,-1.319],[-0.704,-1.342],[-0.652,-1.362],[-0.599,-1.38],[-0.545,-1.397],[-0.49,-1.412],[-0.434,-1.424],[-0.378,-1.435],[-0.322,-1.443],[-0.264,-1.45],[-0.207,-1.454],[-0.149,-1.456],[-0.091,-1.456],[-0.033,-1.454],[0.025,-1.449],[0.083,-1.442],[0.142,-1.433],[0.199,-1.422],[0.257,-1.408],[0.314,-1.392],[0.371,-1.374],[0.427,-1.354],[0.482,-1.331],[0.536,-1.306],[0.59,-1.279],[0.642,-1.25],[0.694,-1.219],[0.744,-1.185],[0.793,-1.15],[0.841,-1.112],[0.887,-1.073],[0.932,-1.031],[0.975,-0.988],[1.016,-0.943],[1.055,-0.897],[1.093,-0.849],[1.128,-0.799],[1.162,-0.748],[1.194,-0.695],[1.223,-0.642],[1.25,-0.587],[1.275,-0.531],[1.298,-0.474],[1.318,-0.417],[1.336,-0.358],[1.352,-0.299],[1.365,-0.24],[1.376,-0.18],[1.384,-0.119],[1.39,-0.059],[1.393,0.002],[1.394,0.063],[1.393,0.123],[1.389,0.184],[1.383,0.244],[1.374,0.303],[1.363,0.362],[1.35,0.421],[1.335,0.478],[1.317,0.535],[1.297,0.592],[1.275,0.647],[1.251,0.701],[1.225,0.754],[1.197,0.805],[1.167,0.856],[1.135,0.905],[1.102,0.953],[1.067,0.999],[1.03,1.044],[0.991,1.087],[0.952,1.129],[0.91,1.169],[0.868,1.207],[0.824,1.243],[0.779,1.278],[0.733,1.311],[0.686,1.342],[0.638,1.371],[0.589,1.399],[0.539,1.424],[0.489,1.448],[0.438,1.469],[0.386,1.489],[0.334,1.507],[0.282,1.522],[0.229,1.536],[0.175,1.548],[0.122,1.558],[0.068,1.566],[0.015,1.572],[-0.039,1.577],[-0.093,1.579],[-0.146,1.579],[-0.2,1.578],[-0.253,1.575],[-0.306,1.57],[-0.358,1.563],[-0.41,1.554],[-0.462,1.543],[-0.513,1.531],[-0.563,1.517],[-0.613,1.502],[-0.662,1.484],[-0.711,1.465],[-0.759,1.445],[-0.805,1.423],[-0.851,1.399],[-0.897,1.374],[-0.941,1.347],[-0.984,1.319],[-1.026,1.29],[-1.067,1.259],[-1.107,1.227],[-1.145,1.193],[-1.183,1.158],[-1.219,1.122],[-1.254,1.085],[-1.288,1.047],[-1.32,1.008],[-1.351,0.968],[-1.381,0.926],[-1.409,0.884],[-1.436,0.841],[-1.461,0.797],[-1.485,0.752],[-1.507,0.706],[-1.528,0.66],[-1.547,0.613],[-1.565,0.565],[-1.581,0.517],[-1.595,0.468],[-1.608,0.419],[-1.619,0.369],[-1.628,0.319],[-1.636,0.269],[-1.642,0.218],[-1.646,0.167],[-1.649,0.116],[-1.65,0.065],[-1.649,0.014],[-1.646,-0.038],[-1.642,-0.089],[-1.636,-0.14],[-1.628,-0.191],[-1.618,-0.242],[-1.607,-0.292],[-1.593,-0.342],[-1.579,-0.392],[-1.562,-0.442],[-1.544,-0.491],[-1.524,-0.539],[-1.502,-0.587],[-1.478,-0.634],[-1.453,-0.68],[-1.427,-0.726],[-1.398,-0.771],[-1.368,-0.814],[-1.336,-0.857],[-1.303,-0.899],[-1.268,-0.94],[-1.232,-0.98],[-1.194,-1.018],[-1.155,-1.056],[-1.114,-1.092],[-1.072,-1.126],[-1.029,-1.159],[-0.984,-1.191],[-0.938,-1.221],[-0.89,-1.25],[-0.842,-1.277],[-0.793,-1.302],[-0.742,-1.325],[-0.69,-1.347],[-0.638,-1.367],[-0.584,-1.385],[-0.53,-1.401],[-0.475,-1.415],[-0.42,-1.427],[-0.363,-1.437],[-0.307,-1.445],[-0.249,-1.451],[-0.192,-1.455],[-0.134,-1.456],[-0.076,-1.456],[-0.018,-1.453],[0.041,-1.448],[0.099,-1.44],[0.157,-1.43],[0.215,-1.418],[0.272,-1.404],[0.329,-1.388],[0.385,-1.369],[0.441,-1.348],[0.496,-1.325],[0.551,-1.299],[0.604,-1.272],[0.656,-1.242],[0.707,-1.21],[0.757,-1.176],[0.806,-1.14],[0.853,-1.102],[0.899,-1.062],[0.943,-1.02],[0.986,-0.977],[1.026,-0.931],[1.065,-0.884],[1.102,-0.836],[1.138,-0.786],[1.171,-0.734],[1.202,-0.681],[1.23,-0.627],[1.257,-0.572],[1.281,-0.516],[1.303,-0.459],[1.323,-0.401],[1.34,-0.343],[1.355,-0.283],[1.368,-0.224],[1.378,-0.164],[1.386,-0.103],[1.391,-0.043],[1.394,0.018],[1.394,0.079],[1.392,0.139],[1.388,0.199],[1.381,0.259],[1.371,0.319],[1.36,0.378],[1.346,0.436],[1.33,0.494],[1.312,0.55],[1.291,0.606],[1.269,0.661],[1.244,0.715],[1.218,0.767],[1.189,0.819],[1.159,0.869],[1.127,0.918],[1.093,0.965],[1.057,1.011],[1.02,1.055],[0.981,1.098],[0.941,1.139],[0.899,1.179],[0.856,1.217],[0.812,1.253],[0.767,1.287],[0.721,1.319],[0.673,1.35],[0.625,1.379],[0.576,1.405],[0.526,1.43],[0.476,1.453],[0.424,1.475],[0.373,1.494],[0.32,1.511],[0.268,1.526],[0.215,1.54],[0.161,1.551],[0.108,1.561],[0.054,1.568],[0.0,1.574],[-0.053,1.577],[-0.107,1.579],[-0.16,1.579],[-0.214,1.577],[-0.267,1.574],[-0.319,1.568],[-0.372,1.561],[-0.424,1.551],[-0.475,1.54],[-0.526,1.528],[-0.577,1.513],[-0.626,1.497],[-0.675,1.479],[-0.724,1.46],[-0.771,1.439],[-0.818,1.416],[-0.863,1.392],[-0.908,1.367],[-0.952,1.34],[-0.995,1.311],[-1.037,1.282],[-1.078,1.25],[-1.117,1.218],[-1.155,1.184],[-1.193,1.149],[-1.229,1.113],[-1.263,1.075],[-1.297,1.037],[-1.329,0.997],[-1.359,0.957],[-1.389,0.915],[-1.416,0.873],[-1.443,0.829],[-1.468,0.785],[-1.491,0.74],[-1.513,0.694],[-1.533,0.648],[-1.552,0.6],[-1.569,0.553],[-1.585,0.504],[-1.599,0.455],[-1.611,0.406],[-1.621,0.356],[-1.63,0.306],[-1.638,0.255],[-1.643,0.205],[-1.647,0.154],[-1.649,0.103],[-1.649,0.051],[-1.648,0.0],[-1.645,-0.051],[-1.64,-0.102],[-1.634,-0.153],[-1.625,-0.204],[-1.615,-0.255],[-1.603,-0.306],[-1.59,-0.356],[-1.574,-0.405],[-1.557,-0.455],[-1.539,-0.503],[-1.518,-0.552],[-1.496,-0.599],[-1.472,-0.646],[-1.446,-0.692],[-1.419,-0.738],[-1.39,-0.782],[-1.36,-0.826],[-1.328,-0.869],[-1.294,-0.91],[-1.259,-0.951],[-1.222,-0.99],[-1.184,-1.028],[-1.144,-1.065],[-1.103,-1.101],[-1.061,-1.135],[-1.017,-1.168],[-0.972,-1.199],[-0.925,-1.229],[-0.878,-1.257],[-0.829,-1.284],[-0.779,-1.308],[-0.728,-1.331],[-0.677,-1.353],[-0.624,-1.372],[-0.57,-1.39],[-0.516,-1.405],[-0.461,-1.419],[-0.405,-1.43],[-0.348,-1.44],[-0.291,-1.447],[-0.234,-1.452],[-0.176,-1.455],[-0.118,-1.456],[-0.06,-1.455],[-0.002,-1.452],[0.056,-1.446],[0.114,-1.438],[0.172,-1.427],[0.23,-1.415],[0.287,-1.4],[0.344,-1.383],[0.4,-1.364],[0.456,-1.342],[0.511,-1.318],[0.565,-1.292],[0.618,-1.264],[0.67,-1.234],[0.721,-1.201],[0.77,-1.167],[0.819,-1.13],[0.865,-1.091],[0.911,-1.051],[0.955,-1.009],[0.997,-0.965],[1.037,-0.919],[1.075,-0.872],[1.112,-0.823],[1.147,-0.772],[1.179,-0.72],[1.209,-0.667],[1.238,-0.613],[1.264,-0.558],[1.287,-0.501],[1.309,-0.444],[1.328,-0.386],[1.345,-0.327],[1.359,-0.268],[1.371,-0.208],[1.38,-0.148],[1.387,-0.087],[1.392,-0.027],[1.394,0.034],[1.394,0.095],[1.391,0.155],[1.386,0.215],[1.378,0.275],[1.369,0.334],[1.356,0.393],[1.342,0.451],[1.325,0.509],[1.307,0.565],[1.286,0.621],[1.262,0.675],[1.237,0.729],[1.21,0.781],[1.181,0.832],[1.15,0.882],[1.118,0.93],[1.083,0.977],[1.047,1.023],[1.01,1.067],[0.971,1.109],[0.93,1.15],[0.888,1.189],[0.845,1.226],[0.801,1.262],[0.755,1.296],[0.708,1.328],[0.661,1.358],[0.612,1.386],[0.563,1.412],[0.513,1.437],[0.462,1.459],[0.411,1.48],[0.359,1.498],[0.306,1.515],[0.254,1.53],[0.2,1.543],[0.147,1.554],[0.094,1.563],[0.04,1.57],[-0.014,1.575],[-0.067,1.578],[-0.121,1.579],[-0.174,1.579],[-0.228,1.577],[-0.281,1.572],[-0.333,1.566],[-0.386,1.558],[-0.437,1.549],[-0.489,1.537],[-0.54,1.524],[-0.59,1.509],[-0.639,1.493],[-0.688,1.474],[-0.736,1.455],[-0.783,1.433],[-0.83,1.41],[-0.875,1.386],[-0.92,1.36],[-0.964,1.332],[-1.006,1.304],[-1.048,1.273],[-1.088,1.242],[-1.127,1.209],[-1.165,1.175],[-1.202,1.14],[-1.238,1.103],[-1.272,1.065],[-1.305,1.027],[-1.337,0.987],[-1.367,0.946],[-1.396,0.904],[-1.424,0.861],[-1.45,0.818],[-1.474,0.773],[-1.497,0.728],[-1.518,0.682],[-1.538,0.635],[-1.557,0.588],[-1.573,0.54],[-1.589,0.491],[-1.602,0.442],[-1.614,0.393],[-1.624,0.343],[-1.632,0.293],[-1.639,0.242],[-1.644,0.191],[-1.648,0.14],[-1.649,0.089],[-1.649,0.038],[-1.647,-0.013],[-1.644,-0.065],[-1.639,-0.116],[-1.632,-0.167],[-1.623,-0.218],[-1.612,-0.268],[-1.6,-0.319],[-1.586,-0.369],[-1.57,-0.418],[-1.553,-0.468],[-1.533,-0.516],[-1.512,-0.564],[-1.49,-0.612],[-1.465,-0.658],[-1.439,-0.704],[-1.412,-0.75],[-1.382,-0.794],[-1.351,-0.837],[-1.319,-0.88],[-1.285,-0.921],[-1.249,-0.961],[-1.212,-1.0],[-1.173,-1.038],[-1.133,-1.075],[-1.092,-1.11],[-1.049,-1.144],[-1.005,-1.176],[-0.96,-1.207],[-0.913,-1.236],[-0.865,-1.264],[-0.816,-1.29],[-0.766,-1.315],[-0.715,-1.337],[-0.663,-1.358],[-0.61,-1.377],[-0.556,-1.394],[-0.501,-1.409],[-0.446,-1.422],[-0.39,-1.433],[-0.333,-1.442],[-0.276,-1.449],[-0.219,-1.453],[-0.161,-1.456],[-0.103,-1.456],[-0.045,-1.454],[0.013,-1.45],[0.071,-1.444],[0.13,-1.435],[0.187,-1.424],[0.245,-1.411],[0.302,-1.396],[0.359,-1.378],[0.415,-1.358],[0.471,-1.336],[0.525,-1.311],[0.579,-1.285],[0.632,-1.256],[0.683,-1.225],[0.734,-1.192],[0.783,-1.157],[0.831,-1.12],[0.878,-1.081],[0.923,-1.04],[0.966,-0.997],[1.008,-0.953],[1.047,-0.907],[1.085,-0.859],[1.121,-0.809],[1.155,-0.759],[1.187,-0.706],[1.217,-0.653],[1.245,-0.598],[1.27,-0.543],[1.293,-0.486],[1.314,-0.429],[1.333,-0.37],[1.349,-0.311],[1.362,-0.252],[1.374,-0.192],[1.382,-0.132],[1.389,-0.071],[1.393,-0.01],[1.394,0.05],[1.393,0.111],[1.39,0.171],[1.384,0.231],[1.376,0.291],[1.366,0.35],[1.353,0.409],[1.338,0.467],[1.321,0.524],[1.301,0.58],[1.28,0.635],[1.256,0.69],[1.23,0.743],[1.203,0.795],[1.173,0.846],[1.142,0.895],[1.109,0.943],[1.074,0.99],[1.038,1.035],[0.999,1.078],[0.96,1.12],[0.919,1.16],[0.877,1.199],[0.833,1.236],[0.789,1.271],[0.743,1.304],[0.696,1.336],[0.648,1.365],[0.599,1.393],[0.55,1.419],[0.499,1.443],[0.449,1.465],[0.397,1.485],[0.345,1.503],[0.292,1.519],[0.24,1.534],[0.186,1.546],[0.133,1.556],[0.079,1.565],[0.026,1.571],[-0.028,1.576],[-0.082,1.579],[-0.135,1.58],[-0.189,1.578],[-0.242,1.576],[-0.295,1.571],[-0.347,1.564],[-0.399,1.556],[-0.451,1.546],[-0.502,1.534],[-0.553,1.52],[-0.603,1.505],[-0.652,1.488],[-0.701,1.469],[-0.749,1.449],[-0.796,1.427],[-0.842,1.404],[-0.887,1.379],[-0.932,1.353],[-0.975,1.325],[-1.017,1.296],[-1.058,1.265],[-1.099,1.233],[-1.138,1.2],[-1.175,1.166],[-1.212,1.13],[-1.247,1.093],[-1.281,1.055],[-1.314,1.016],[-1.345,0.976],[-1.375,0.935],[-1.403,0.893],[-1.431,0.85],[-1.456,0.806],[-1.48,0.761],[-1.503,0.716],[-1.524,0.67],[-1.543,0.623],[-1.561,0.575],[-1.578,0.527],[-1.592,0.478],[-1.605,0.429],[-1.617,0.38],[-1.626,0.33],[-1.634,0.279],[-1.641,0.229],[-1.645,0.178],[-1.648,0.127],[-1.65,0.076],[-1.649,0.024],[-1.647,-0.027],[-1.643,-0.078],[-1.637,-0.129],[-1.629,-0.18],[-1.62,-0.231],[-1.609,-0.282],[-1.596,-0.332],[-1.582,-0.382],[-1.566,-0.432],[-1.548,-0.481],[-1.528,-0.529],[-1.507,-0.577],[-1.483,-0.624],[-1.459,-0.671],[-1.432,-0.716],[-1.404,-0.761],[-1.374,-0.805],[-1.343,-0.849],[-1.31,-0.891],[-1.276,-0.932],[-1.24,-0.972],[-1.202,-1.01],[-1.163,-1.048],[-1.123,-1.084],[-1.081,-1.119],[-1.038,-1.153],[-0.993,-1.185],[-0.947,-1.215],[-0.9,-1.244],[-0.852,-1.271],[-0.803,-1.297],[-0.752,-1.321],[-0.701,-1.343],[-0.649,-1.363],[-0.595,-1.382],[-0.541,-1.398],[-0.487,-1.413],[-0.431,-1.425],[-0.375,-1.435],[-0.318,-1.444],[-0.261,-1.45],[-0.204,-1.454],[-0.146,-1.456],[-0.088,-1.456],[-0.03,-1.453],[0.029,-1.449],[0.087,-1.442],[0.145,-1.433],[0.203,-1.421],[0.26,-1.407],[0.317,-1.391],[0.374,-1.373],[0.43,-1.352],[0.485,-1.33],[0.539,-1.305],[0.593,-1.277],[0.645,-1.248],[0.697,-1.217],[0.747,-1.183],[0.796,-1.147],[0.844,-1.11],[0.89,-1.07],[0.934,-1.029],[0.977,-0.986],[1.018,-0.941],[1.058,-0.894],[1.095,-0.846],[1.131,-0.796],[1.164,-0.745],[1.195,-0.692],[1.225,-0.639],[1.252,-0.584],[1.277,-0.528],[1.299,-0.471],[1.319,-0.413],[1.337,-0.355],[1.353,-0.296],[1.366,-0.236],[1.376,-0.176],[1.384,-0.116],[1.39,-0.055],[1.393,0.006],[1.394,0.066],[1.393,0.127],[1.389,0.187],[1.382,0.247],[1.374,0.307],[1.363,0.366],[1.349,0.424],[1.334,0.482],[1.316,0.539],[1.296,0.595],[1.274,0.65],[1.249,0.704],[1.223,0.757],[1.195,0.808],[1.165,0.859],[1.133,0.908],[1.1,0.956],[1.064,1.002],[1.028,1.046],[0.989,1.09],[0.949,1.131],[0.908,1.171],[0.865,1.209],[0.822,1.245],[0.777,1.28],[0.73,1.313],[0.683,1.344],[0.635,1.373],[0.586,1.4],[0.537,1.425],[0.486,1.449],[0.435,1.47],[0.383,1.49],[0.331,1.508],[0.278,1.523],[0.226,1.537],[0.172,1.549],[0.119,1.559],[0.065,1.567]],"earth":[[-0.437,0.881],[-0.499,0.848],[-0.558,0.811],[-0.615,0.77],[-0.668,0.725],[-0.718,0.676],[-0.764,0.624],[-0.807,0.569],[-0.846,0.511],[-0.881,0.451],[-0.911,0.388],[-0.937,0.324],[-0.958,0.258],[-0.975,0.191],[-0.987,0.122],[-0.994,0.054],[-0.996,-0.015],[-0.994,-0.084],[-0.987,-0.153],[-0.975,-0.221],[-0.959,-0.288],[-0.938,-0.353],[-0.913,-0.417],[-0.883,-0.479],[-0.85,-0.538],[-0.812,-0.595],[-0.771,-0.65],[-0.726,-0.701],[-0.677,-0.749],[-0.626,-0.794],[-0.572,-0.835],[-0.515,-0.872],[-0.456,-0.905],[-0.394,-0.934],[-0.331,-0.959],[-0.266,-0.979],[-0.201,-0.995],[-0.134,-1.007],[-0.067,-1.014],[0.001,-1.017],[0.069,-1.014],[0.136,-1.008],[0.203,-0.996],[0.269,-0.981],[0.333,-0.961],[0.396,-0.936],[0.457,-0.907],[0.517,-0.875],[0.574,-0.838],[0.628,-0.798],[0.679,-0.753],[0.728,-0.706],[0.773,-0.655],[0.814,-0.601],[0.852,-0.545],[0.886,-0.486],[0.916,-0.425],[0.942,-0.362],[0.963,-0.297],[0.98,-0.231],[0.992,-0.163],[1.0,-0.096],[1.003,-0.027],[1.002,0.042],[0.995,0.11],[0.984,0.178],[0.969,0.245],[0.948,0.311],[0.923,0.375],[0.894,0.438],[0.861,0.498],[0.823,0.556],[0.781,0.612],[0.736,0.664],[0.687,0.713],[0.635,0.759],[0.579,0.801],[0.521,0.839],[0.46,0.873],[0.397,0.903],[0.332,0.928],[0.265,0.949],[0.197,0.964],[0.128,0.976],[0.059,0.982],[-0.011,0.983],[-0.081,0.98],[-0.151,0.972],[-0.219,0.958],[-0.287,0.94],[-0.353,0.918],[-0.418,0.891],[-0.48,0.859],[-0.54,0.823],[-0.597,0.783],[-0.652,0.739],[-0.703,0.692],[-0.75,0.641],[-0.794,0.587],[-0.834,0.53],[-0.87,0.47],[-0.902,0.408],[-0.929,0.344],[-0.952,0.279],[-0.97,0.212],[-0.984,0.144],[-0.992,0.075],[-0.996,0.006],[-0.995,-0.063],[-0.99,-0.131],[-0.98,-0.2],[-0.965,-0.267],[-0.945,-0.333],[-0.921,-0.397],[-0.893,-0.459],[-0.861,-0.52],[-0.824,-0.578],[-0.784,-0.633],[-0.74,-0.685],[-0.693,-0.734],[-0.642,-0.78],[-0.589,-0.822],[-0.533,-0.86],[-0.474,-0.895],[-0.414,-0.925],[-0.351,-0.952],[-0.287,-0.973],[-0.221,-0.991],[-0.155,-1.004],[-0.088,-1.012],[-0.02,-1.016],[0.047,-1.016],[0.115,-1.01],[0.182,-1.0],[0.248,-0.986],[0.313,-0.967],[0.377,-0.944],[0.438,-0.917],[0.498,-0.885],[0.556,-0.85],[0.611,-0.811],[0.664,-0.768],[0.713,-0.721],[0.759,-0.671],[0.802,-0.619],[0.841,-0.563],[0.876,-0.505],[0.907,-0.444],[0.934,-0.382],[0.957,-0.317],[0.975,-0.252],[0.989,-0.185],[0.998,-0.117],[1.003,-0.049],[1.003,0.02],[0.998,0.088],[0.988,0.157],[0.974,0.224],[0.955,0.29],[0.932,0.355],[0.904,0.418],[0.872,0.479],[0.835,0.538],[0.795,0.594],[0.751,0.648],[0.703,0.698],[0.651,0.745],[0.597,0.788],[0.54,0.827],[0.479,0.863],[0.417,0.894],[0.353,0.92],[0.286,0.943],[0.219,0.96],[0.15,0.973],[0.081,0.98],[0.011,0.983],[-0.059,0.981],[-0.129,0.975],[-0.198,0.963],[-0.266,0.947],[-0.333,0.925],[-0.398,0.9],[-0.461,0.869],[-0.521,0.835],[-0.58,0.796],[-0.635,0.753],[-0.687,0.707],[-0.736,0.657],[-0.781,0.604],[-0.822,0.548],[-0.859,0.489],[-0.892,0.428],[-0.921,0.364],[-0.945,0.299],[-0.965,0.233],[-0.98,0.165],[-0.99,0.097],[-0.995,0.028],[-0.996,-0.041],[-0.992,-0.11],[-0.983,-0.178],[-0.97,-0.246],[-0.952,-0.312],[-0.929,-0.377],[-0.902,-0.44],[-0.871,-0.501],[-0.836,-0.56],[-0.797,-0.616],[-0.754,-0.669],[-0.708,-0.719],[-0.659,-0.766],[-0.606,-0.809],[-0.551,-0.849],[-0.493,-0.885],[-0.433,-0.916],[-0.371,-0.944],[-0.307,-0.967],[-0.242,-0.986],[-0.176,-1.0],[-0.109,-1.01],[-0.041,-1.016],[0.026,-1.016],[0.094,-1.012],[0.161,-1.004],[0.227,-0.991],[0.293,-0.974],[0.357,-0.952],[0.419,-0.926],[0.48,-0.896],[0.538,-0.862],[0.594,-0.823],[0.647,-0.782],[0.698,-0.736],[0.745,-0.687],[0.789,-0.635],[0.829,-0.581],[0.865,-0.523],[0.898,-0.464],[0.926,-0.402],[0.95,-0.338],[0.97,-0.272],[0.985,-0.206],[0.996,-0.138],[1.002,-0.07],[1.003,-0.002],[1.0,0.067],[0.992,0.135],[0.979,0.203],[0.961,0.269],[0.94,0.335],[0.913,0.398],[0.882,0.46],[0.847,0.52],[0.808,0.577],[0.765,0.631],[0.718,0.683],[0.668,0.731],[0.614,0.775],[0.558,0.816],[0.499,0.852],[0.437,0.885],[0.373,0.913],[0.307,0.936],[0.24,0.955],[0.172,0.969],[0.102,0.979],[0.033,0.983],[-0.037,0.983],[-0.107,0.977],[-0.176,0.967],[-0.245,0.952],[-0.312,0.933],[-0.377,0.908],[-0.441,0.879],[-0.503,0.846],[-0.562,0.809],[-0.618,0.767],[-0.671,0.722],[-0.721,0.673],[-0.767,0.621],[-0.81,0.566],[-0.848,0.508],[-0.882,0.447],[-0.913,0.385],[-0.938,0.32],[-0.959,0.254],[-0.976,0.187],[-0.987,0.118],[-0.994,0.05],[-0.996,-0.019],[-0.994,-0.088],[-0.987,-0.157],[-0.975,-0.225],[-0.958,-0.291],[-0.937,-0.357],[-0.911,-0.42],[-0.881,-0.482],[-0.848,-0.542],[-0.81,-0.598],[-0.768,-0.653],[-0.723,-0.704],[-0.674,-0.752],[-0.623,-0.796],[-0.568,-0.837],[-0.511,-0.874],[-0.452,-0.907],[-0.391,-0.936],[-0.327,-0.96],[-0.263,-0.98],[-0.197,-0.996],[-0.13,-1.008],[-0.063,-1.014],[0.005,-1.017],[0.073,-1.014],[0.14,-1.007],[0.207,-0.996],[0.272,-0.98],[0.337,-0.959],[0.4,-0.935],[0.461,-0.906],[0.52,-0.873],[0.577,-0.836],[0.631,-0.795],[0.682,-0.751],[0.73,-0.703],[0.775,-0.652],[0.817,-0.598],[0.854,-0.542],[0.888,-0.483],[0.918,-0.421],[0.943,-0.358],[0.964,-0.293],[0.981,-0.227],[0.993,-0.16],[1.0,-0.092],[1.003,-0.023],[1.001,0.045],[0.995,0.114],[0.983,0.182],[0.967,0.249],[0.947,0.314],[0.922,0.379],[0.892,0.441],[0.859,0.501],[0.821,0.559],[0.779,0.615],[0.733,0.667],[0.684,0.716],[0.632,0.761],[0.576,0.803],[0.518,0.841],[0.457,0.875],[0.393,0.904],[0.328,0.929],[0.261,0.95],[0.193,0.965],[0.124,0.976],[0.055,0.982],[-0.015,0.983],[-0.085,0.98],[-0.155,0.971],[-0.223,0.957],[-0.291,0.939],[-0.357,0.916],[-0.421,0.889],[-0.483,0.857],[-0.543,0.821],[-0.6,0.781],[-0.655,0.736],[-0.705,0.689],[-0.753,0.638],[-0.797,0.583],[-0.836,0.526],[-0.872,0.466],[-0.904,0.404],[-0.931,0.34],[-0.953,0.275],[-0.971,0.208],[-0.984,0.14],[-0.993,0.071],[-0.996,0.002],[-0.995,-0.067],[-0.989,-0.135],[-0.979,-0.203],[-0.964,-0.271],[-0.944,-0.336],[-0.92,-0.401],[-0.891,-0.463],[-0.859,-0.523],[-0.822,-0.581],[-0.782,-0.636],[-0.738,-0.688],[-0.69,-0.737],[-0.639,-0.782],[-0.586,-0.824],[-0.53,-0.863],[-0.471,-0.897],[-0.41,-0.927],[-0.347,-0.953],[-0.283,-0.975],[-0.218,-0.992],[-0.151,-1.005],[-0.084,-1.013],[-0.016,-1.016],[0.051,-1.015],[0.119,-1.01],[0.186,-1.0],[0.252,-0.985],[0.317,-0.966],[0.38,-0.943],[0.442,-0.915],[0.502,-0.883],[0.559,-0.848],[0.614,-0.808],[0.666,-0.765],[0.716,-0.718],[0.762,-0.668],[0.804,-0.615],[0.843,-0.56],[0.878,-0.501],[0.909,-0.441],[0.936,-0.378],[0.958,-0.314],[0.976,-0.248],[0.99,-0.181],[0.999,-0.113],[1.003,-0.045],[1.002,0.024],[0.997,0.092],[0.987,0.16],[0.973,0.228],[0.954,0.294],[0.93,0.359],[0.902,0.422],[0.87,0.483],[0.833,0.541],[0.792,0.598],[0.748,0.651],[0.7,0.701],[0.648,0.748],[0.594,0.791],[0.536,0.83],[0.476,0.865],[0.413,0.895],[0.349,0.922],[0.283,0.944],[0.215,0.961],[0.146,0.973],[0.077,0.981],[0.007,0.983],[-0.063,0.981],[-0.133,0.974],[-0.202,0.962],[-0.27,0.945],[-0.336,0.924],[-0.401,0.898],[-0.464,0.867],[-0.525,0.833],[-0.583,0.794],[-0.638,0.751],[-0.69,0.704],[-0.738,0.654],[-0.783,0.601],[-0.824,0.544],[-0.861,0.485],[-0.894,0.424],[-0.923,0.361],[-0.947,0.296],[-0.966,0.229],[-0.981,0.161],[-0.99,0.093],[-0.996,0.024],[-0.996,-0.045],[-0.992,-0.114],[-0.983,-0.182],[-0.969,-0.25],[-0.951,-0.316],[-0.928,-0.381],[-0.901,-0.444],[-0.869,-0.504],[-0.834,-0.563],[-0.795,-0.619],[-0.752,-0.672],[-0.705,-0.722],[-0.656,-0.769],[-0.603,-0.812],[-0.548,-0.851],[-0.49,-0.887],[-0.429,-0.918],[-0.367,-0.945],[-0.303,-0.968],[-0.238,-0.987],[-0.172,-1.001],[-0.105,-1.011],[-0.038,-1.016],[0.03,-1.016],[0.098,-1.012],[0.165,-1.003],[0.231,-0.99],[0.296,-0.973],[0.36,-0.951],[0.423,-0.924],[0.483,-0.894],[0.541,-0.859],[0.597,-0.821],[0.65,-0.779],[0.701,-0.733],[0.748,-0.684],[0.791,-0.632],[0.831,-0.577],[0.867,-0.52],[0.9,-0.46],[0.928,-0.398],[0.952,-0.334],[0.971,-0.269],[0.986,-0.202],[0.996,-0.134],[1.002,-0.066],[1.003,0.002],[0.999,0.071],[0.991,0.139],[0.978,0.207],[0.96,0.273],[0.938,0.338],[0.911,0.402],[0.88,0.464],[0.845,0.523],[0.806,0.58],[0.762,0.634],[0.715,0.686],[0.665,0.733],[0.611,0.777],[0.555,0.818],[0.495,0.854],[0.433,0.886],[0.369,0.914],[0.304,0.937],[0.236,0.956],[0.168,0.97],[0.098,0.979],[0.029,0.983],[-0.041,0.982],[-0.111,0.977],[-0.18,0.966],[-0.249,0.951],[-0.316,0.931],[-0.381,0.907],[-0.445,0.877],[-0.506,0.844],[-0.565,0.806],[-0.621,0.765],[-0.674,0.719],[-0.724,0.67],[-0.77,0.618],[-0.812,0.562],[-0.85,0.504],[-0.884,0.444],[-0.914,0.381],[-0.939,0.316],[-0.96,0.25],[-0.976,0.183],[-0.988,0.114],[-0.995,0.046],[-0.996,-0.023],[-0.994,-0.092],[-0.986,-0.161],[-0.974,-0.229],[-0.957,-0.295],[-0.935,-0.36],[-0.91,-0.424],[-0.88,-0.486],[-0.846,-0.545],[-0.807,-0.602],[-0.766,-0.656],[-0.72,-0.707],[-0.672,-0.754],[-0.62,-0.798],[-0.565,-0.839],[-0.508,-0.876],[-0.449,-0.909],[-0.387,-0.937],[-0.324,-0.961],[-0.259,-0.981],[-0.193,-0.997],[-0.126,-1.008],[-0.059,-1.015],[0.009,-1.017],[0.076,-1.014],[0.144,-1.007],[0.21,-0.995],[0.276,-0.979],[0.34,-0.958],[0.403,-0.933],[0.464,-0.904],[0.523,-0.871],[0.58,-0.834],[0.634,-0.793],[0.685,-0.748],[0.733,-0.7],[0.778,-0.649],[0.819,-0.595],[0.856,-0.538],[0.89,-0.479],[0.919,-0.418],[0.945,-0.354],[0.965,-0.289],[0.982,-0.223],[0.994,-0.156],[1.001,-0.088],[1.003,-0.019],[1.001,0.049],[0.994,0.118],[0.983,0.186],[0.966,0.252],[0.946,0.318],[0.92,0.382],[0.891,0.445],[0.857,0.505],[0.818,0.563],[0.776,0.618],[0.731,0.67],[0.681,0.719],[0.628,0.764],[0.573,0.806],[0.514,0.843],[0.453,0.877],[0.39,0.906],[0.324,0.931],[0.257,0.951],[0.189,0.966],[0.12,0.977],[0.051,0.982],[-0.019,0.983],[-0.089,0.979],[-0.159,0.97],[-0.227,0.957],[-0.295,0.938],[-0.361,0.915],[-0.425,0.887],[-0.487,0.855],[-0.547,0.819],[-0.604,0.778],[-0.658,0.734],[-0.708,0.686],[-0.756,0.635],[-0.799,0.58],[-0.839,0.523],[-0.874,0.463],[-0.905,0.401],[-0.932,0.337],[-0.954,0.271],[-0.972,0.204],[-0.985,0.136],[-0.993,0.067],[-0.996,-0.002],[-0.995,-0.071],[-0.989,-0.139],[-0.978,-0.207],[-0.963,-0.274],[-0.943,-0.34],[-0.918,-0.404],[-0.89,-0.466],[-0.857,-0.526],[-0.82,-0.584],[-0.779,-0.639],[-0.735,-0.691],[-0.687,-0.74],[-0.636,-0.785],[-0.583,-0.827],[-0.526,-0.865],[-0.467,-0.899],[-0.407,-0.929],[-0.344,-0.954],[-0.279,-0.976],[-0.214,-0.993],[-0.147,-1.005],[-0.08,-1.013],[-0.012,-1.016],[0.055,-1.015],[0.123,-1.009],[0.19,-0.999],[0.256,-0.984],[0.32,-0.965],[0.384,-0.941],[0.445,-0.914],[0.505,-0.882],[0.563,-0.846],[0.617,-0.806],[0.669,-0.762],[0.718,-0.716],[0.764,-0.665],[0.806,-0.612],[0.845,-0.556],[0.88,-0.498],[0.911,-0.437],[0.937,-0.374],[0.959,-0.31],[0.977,-0.244],[0.99,-0.177],[0.999,-0.109],[1.003,-0.041],[1.002,0.028],[0.997,0.096],[0.987,0.164],[0.972,0.232],[0.953,0.298],[0.929,0.362],[0.9,0.425],[0.868,0.486],[0.831,0.545],[0.79,0.601],[0.745,0.654],[0.697,0.704],[0.645,0.75],[0.59,0.793],[0.533,0.832],[0.472,0.867],[0.41,0.897],[0.345,0.923],[0.279,0.945],[0.211,0.962],[0.142,0.974],[0.073,0.981],[0.003,0.983],[-0.067,0.981],[-0.137,0.974],[-0.206,0.961],[-0.274,0.944],[-0.34,0.923],[-0.405,0.896],[-0.468,0.866],[-0.528,0.83],[-0.586,0.791],[-0.641,0.748],[-0.693,0.701],[-0.741,0.651],[-0.786,0.598],[-0.827,0.541],[-0.863,0.482],[-0.896,0.421],[-0.924,0.357],[-0.948,0.292],[-0.967,0.225],[-0.981,0.157],[-0.991,0.089],[-0.996,0.02],[-0.996,-0.049],[-0.991,-0.118],[-0.982,-0.186],[-0.968,-0.253],[-0.949,-0.32],[-0.926,-0.384],[-0.899,-0.447],[-0.867,-0.508],[-0.832,-0.566],[-0.792,-0.622],[-0.749,-0.675],[-0.703,-0.725],[-0.653,-0.771],[-0.6,-0.814],[-0.544,-0.853],[-0.486,-0.888],[-0.426,-0.92],[-0.364,-0.947],[-0.3,-0.969],[-0.234,-0.988],[-0.168,-1.002],[-0.101,-1.011],[-0.034,-1.016],[0.034,-1.016],[0.102,-1.012],[0.169,-1.003],[0.235,-0.989],[0.3,-0.971],[0.364,-0.949],[0.426,-0.923],[0.487,-0.892],[0.545,-0.857],[0.6,-0.819],[0.653,-0.776],[0.703,-0.731],[0.75,-0.682],[0.794,-0.629],[0.833,-0.574],[0.869,-0.517],[0.901,-0.456],[0.929,-0.394],[0.953,-0.33],[0.972,-0.265],[0.987,-0.198],[0.997,-0.13],[1.002,-0.062],[1.003,0.006],[0.999,0.075],[0.99,0.143],[0.977,0.211],[0.959,0.277],[0.937,0.342],[0.91,0.406],[0.878,0.467],[0.843,0.527],[0.803,0.583],[0.76,0.637],[0.713,0.688],[0.662,0.736],[0.608,0.78],[0.551,0.82],[0.492,0.856],[0.43,0.888],[0.366,0.916],[0.3,0.939],[0.232,0.957],[0.164,0.971],[0.094,0.979],[0.025,0.983],[-0.045,0.982],[-0.115,0.976],[-0.184,0.966],[-0.252,0.95],[-0.319,0.93],[-0.385,0.905],[-0.448,0.876],[-0.509,0.842],[-0.568,0.804],[-0.624,0.762],[-0.677,0.716],[-0.726,0.667],[-0.772,0.615],[-0.814,0.559],[-0.852,0.501],[-0.886,0.44],[-0.916,0.377],[-0.941,0.312],[-0.961,0.246],[-0.977,0.179],[-0.988,0.11],[-0.995,0.042],[-0.996,-0.027],[-0.993,-0.096],[-0.985,-0.165],[-0.973,-0.232],[-0.956,-0.299],[-0.934,-0.364],[-0.908,-0.428],[-0.878,-0.489],[-0.843,-0.548],[-0.805,-0.605],[-0.763,-0.659],[-0.718,-0.709],[-0.669,-0.757],[-0.617,-0.801],[-0.562,-0.841],[-0.505,-0.878],[-0.445,-0.91],[-0.383,-0.939],[-0.32,-0.963],[-0.255,-0.983],[-0.189,-0.998],[-0.122,-1.009],[-0.055,-1.015],[0.013,-1.016],[0.08,-1.014],[0.148,-1.006],[0.214,-0.994],[0.28,-0.978],[0.344,-0.957],[0.407,-0.931],[0.468,-0.902],[0.527,-0.869],[0.583,-0.831],[0.637,-0.79],[0.688,-0.745],[0.736,-0.697],[0.78,-0.646],[0.821,-0.592],[0.858,-0.535],[0.892,-0.476],[0.921,-0.414],[0.946,-0.351],[0.966,-0.286],[0.983,-0.219],[0.994,-0.152],[1.001,-0.084],[1.003,-0.015],[1.001,0.053],[0.994,0.122],[0.982,0.189],[0.965,0.256],[0.944,0.322],[0.919,0.386],[0.889,0.448],[0.854,0.508],[0.816,0.566],[0.774,0.621],[0.728,0.673],[0.678,0.721],[0.625,0.766],[0.569,0.808],[0.511,0.845],[0.449,0.878],[0.386,0.907],[0.321,0.932],[0.254,0.952],[0.185,0.967],[0.116,0.977],[0.047,0.983],[-0.023,0.983],[-0.093,0.979],[-0.163,0.97],[-0.231,0.956],[-0.299,0.937],[-0.364,0.913],[-0.429,0.885],[-0.49,0.853],[-0.55,0.816],[-0.607,0.776],[-0.661,0.731],[-0.711,0.683],[-0.758,0.632],[-0.801,0.577],[-0.841,0.519],[-0.876,0.459],[-0.907,0.397],[-0.933,0.333],[-0.955,0.267],[-0.973,0.2],[-0.985,0.132],[-0.993,0.063],[-0.996,-0.006],[-0.995,-0.075],[-0.988,-0.143],[-0.977,-0.211],[-0.962,-0.278],[-0.941,-0.344],[-0.917,-0.408],[-0.888,-0.47],[-0.855,-0.53],[-0.818,-0.587],[-0.777,-0.642],[-0.732,-0.694],[-0.684,-0.742],[-0.633,-0.787],[-0.579,-0.829],[-0.523,-0.867],[-0.464,-0.901],[-0.403,-0.93],[-0.34,-0.956],[-0.276,-0.977],[-0.21,-0.993],[-0.143,-1.006],[-0.076,-1.013],[-0.008,-1.016],[0.059,-1.015],[0.127,-1.009],[0.193,-0.998],[0.259,-0.983],[0.324,-0.964],[0.387,-0.94],[0.449,-0.912],[0.509,-0.88],[0.566,-0.843],[0.62,-0.803],[0.672,-0.76],[0.721,-0.713],[0.767,-0.662],[0.809,-0.609],[0.847,-0.553],[0.882,-0.494],[0.912,-0.434],[0.938,-0.371],[0.96,-0.306],[0.978,-0.24],[0.991,-0.173],[0.999,-0.105],[1.003,-0.037],[1.002,0.032],[0.996,0.1],[0.986,0.168],[0.971,0.235],[0.951,0.301],[0.927,0.366],[0.899,0.429],[0.866,0.49],[0.829,0.548],[0.788,0.604],[0.743,0.657],[0.694,0.706],[0.642,0.753],[0.587,0.795],[0.529,0.834],[0.469,0.868],[0.406,0.899],[0.341,0.925],[0.275,0.946],[0.207,0.963],[0.138,0.974],[0.068,0.981],[-0.001,0.983],[-0.071,0.981],[-0.141,0.973],[-0.21,0.961],[-0.277,0.943],[-0.344,0.921],[-0.409,0.895],[-0.471,0.864],[-0.532,0.828],[-0.589,0.789],[-0.644,0.746],[-0.696,0.699],[-0.744,0.648],[-0.788,0.594],[-0.829,0.538],[-0.865,0.479],[-0.898,0.417],[-0.926,0.353],[-0.949,0.288],[-0.968,0.221],[-0.982,0.153],[-0.991,0.085],[-0.996,0.016],[-0.996,-0.053],[-0.991,-0.122],[-0.981,-0.19],[-0.967,-0.257],[-0.948,-0.323],[-0.925,-0.388],[-0.897,-0.451],[-0.865,-0.511],[-0.83,-0.57],[-0.79,-0.625],[-0.747,-0.678],[-0.7,-0.727],[-0.65,-0.774],[-0.597,-0.816],[-0.541,-0.855],[-0.483,-0.89],[-0.422,-0.921],[-0.36,-0.948],[-0.296,-0.971],[-0.231,-0.989],[-0.164,-1.002],[-0.097,-1.011],[-0.03,-1.016],[0.038,-1.016],[0.105,-1.011],[0.172,-1.002],[0.239,-0.988],[0.304,-0.97],[0.368,-0.948],[0.43,-0.921],[0.49,-0.89],[0.548,-0.855],[0.604,-0.816],[0.656,-0.774],[0.706,-0.728],[0.753,-0.679],[0.796,-0.626],[0.836,-0.571],[0.871,-0.513],[0.903,-0.453],[0.931,-0.391],[0.954,-0.327],[0.973,-0.261],[0.987,-0.194],[0.997,-0.127],[1.002,-0.058],[1.003,0.01],[0.999,0.079],[0.99,0.147],[0.976,0.214],[0.958,0.281],[0.935,0.346],[0.908,0.409],[0.876,0.471],[0.841,0.53],[0.801,0.587],[0.757,0.64],[0.71,0.691],[0.659,0.739],[0.605,0.782],[0.548,0.822],[0.488,0.858],[0.426,0.89],[0.362,0.917],[0.296,0.94],[0.228,0.958],[0.16,0.971],[0.09,0.98],[0.021,0.983],[-0.049,0.982],[-0.119,0.976],[-0.188,0.965],[-0.256,0.949],[-0.323,0.929],[-0.388,0.903],[-0.452,0.874],[-0.513,0.84],[-0.571,0.802],[-0.627,0.76],[-0.68,0.714],[-0.729,0.664],[-0.775,0.612],[-0.817,0.556],[-0.854,0.497],[-0.888,0.437],[-0.917,0.374],[-0.942,0.309],[-0.962,0.242],[-0.978,0.175],[-0.989,0.107],[-0.995,0.038],[-0.996,-0.031],[-0.993,-0.1],[-0.985,-0.169],[-0.972,-0.236],[-0.955,-0.303],[-0.933,-0.368],[-0.906,-0.431],[-0.876,-0.493],[-0.841,-0.552],[-0.803,-0.608],[-0.761,-0.662],[-0.715,-0.712],[-0.666,-0.76],[-0.614,-0.803],[-0.559,-0.843],[-0.501,-0.88],[-0.441,-0.912],[-0.38,-0.94],[-0.316,-0.964],[-0.251,-0.984],[-0.185,-0.999],[-0.118,-1.009],[-0.051,-1.015],[0.017,-1.016],[0.084,-1.013],[0.151,-1.006],[0.218,-0.993],[0.284,-0.976],[0.348,-0.955],[0.411,-0.93],[0.471,-0.9],[0.53,-0.867],[0.586,-0.829],[0.64,-0.788],[0.691,-0.743],[0.739,-0.694],[0.783,-0.643],[0.824,-0.589],[0.86,-0.532],[0.894,-0.472],[0.922,-0.41],[0.947,-0.347],[0.967,-0.282],[0.983,-0.215],[0.995,-0.148],[1.001,-0.08],[1.003,-0.011],[1.001,0.057],[0.993,0.126],[0.981,0.193],[0.964,0.26],[0.943,0.326],[0.917,0.39],[0.887,0.452],[0.852,0.512],[0.814,0.569],[0.771,0.624],[0.725,0.676],[0.675,0.724],[0.622,0.769],[0.566,0.81],[0.507,0.847],[0.446,0.88],[0.382,0.909],[0.317,0.933],[0.25,0.953],[0.181,0.967],[0.112,0.978],[0.043,0.983],[-0.027,0.983],[-0.097,0.978],[-0.167,0.969],[-0.235,0.955],[-0.302,0.936],[-0.368,0.912],[-0.432,0.884],[-0.494,0.851],[-0.553,0.814],[-0.61,0.773],[-0.664,0.728],[-0.714,0.68],[-0.761,0.628],[-0.804,0.574],[-0.843,0.516],[-0.878,0.456],[-0.909,0.394],[-0.935,0.329],[-0.957,0.263],[-0.974,0.196],[-0.986,0.128],[-0.994,0.059],[-0.996,-0.01],[-0.995,-0.079],[-0.988,-0.147],[-0.977,-0.215],[-0.961,-0.282],[-0.94,-0.348],[-0.915,-0.412],[-0.886,-0.473],[-0.853,-0.533],[-0.815,-0.591],[-0.774,-0.645],[-0.73,-0.697],[-0.681,-0.745],[-0.63,-0.79],[-0.576,-0.831],[-0.52,-0.869],[-0.46,-0.902],[-0.399,-0.932],[-0.336,-0.957],[-0.272,-0.978],[-0.206,-0.994],[-0.139,-1.006],[-0.072,-1.014],[-0.005,-1.016],[0.063,-1.015],[0.13,-1.008],[0.197,-0.998],[0.263,-0.982],[0.328,-0.962],[0.391,-0.938],[0.452,-0.91],[0.512,-0.878],[0.569,-0.841],[0.624,-0.801],[0.675,-0.757],[0.724,-0.71],[0.769,-0.659],[0.811,-0.606],[0.849,-0.55],[0.884,-0.491],[0.914,-0.43],[0.94,-0.367],[0.962,-0.302],[0.979,-0.236],[0.992,-0.169],[1.0,-0.101],[1.003,-0.033],[1.002,0.036],[0.996,0.104],[0.985,0.172],[0.97,0.239],[0.95,0.305],[0.926,0.37],[0.897,0.432],[0.864,0.493],[0.826,0.551],[0.785,0.607],[0.74,0.66],[0.691,0.709],[0.639,0.755],[0.584,0.798],[0.526,0.836],[0.465,0.87],[0.402,0.9],[0.337,0.926],[0.271,0.947],[0.203,0.963],[0.134,0.975],[0.064,0.982],[-0.005,0.983],[-0.075,0.98],[-0.145,0.972],[-0.214,0.96],[-0.281,0.942],[-0.348,0.92],[-0.412,0.893],[-0.475,0.862],[-0.535,0.826],[-0.593,0.786],[-0.647,0.743],[-0.698,0.696],[-0.746,0.645],[-0.791,0.591],[-0.831,0.534],[-0.867,0.475],[-0.899,0.413],[-0.927,0.35],[-0.95,0.284],[-0.969,0.217],[-0.983,0.15],[-0.992,0.081],[-0.996,0.012],[-0.996,-0.057],[-0.99,-0.126],[-0.981,-0.194],[-0.966,-0.261],[-0.947,-0.327],[-0.923,-0.392],[-0.896,-0.454],[-0.864,-0.515],[-0.827,-0.573],[-0.787,-0.628],[-0.744,-0.681],[-0.697,-0.73],[-0.647,-0.776],[-0.594,-0.819],[-0.538,-0.857],[-0.479,-0.892],[-0.419,-0.923],[-0.356,-0.95],[-0.292,-0.972],[-0.227,-0.99],[-0.16,-1.003],[-0.093,-1.012],[-0.026,-1.016],[0.042,-1.016],[0.109,-1.011],[0.176,-1.001],[0.243,-0.988],[0.308,-0.969],[0.371,-0.946],[0.433,-0.919],[0.493,-0.888],[0.551,-0.853],[0.607,-0.814],[0.659,-0.771],[0.709,-0.725],[0.755,-0.676],[0.798,-0.623],[0.838,-0.568],[0.873,-0.51],[0.905,-0.449],[0.932,-0.387],[0.955,-0.323],[0.974,-0.257],[0.988,-0.19],[0.998,-0.123],[1.003,-0.054],[1.003,0.014],[0.998,0.083],[0.989,0.151],[0.975,0.218],[0.957,0.285],[0.934,0.35],[0.906,0.413],[0.875,0.474],[0.838,0.533],[0.798,0.59],[0.754,0.644],[0.707,0.694],[0.656,0.741],[0.602,0.785],[0.544,0.824],[0.485,0.86],[0.422,0.891],[0.358,0.918],[0.292,0.941],[0.224,0.959],[0.156,0.972],[0.086,0.98],[0.017,0.983],[-0.053,0.982],[-0.123,0.975],[-0.192,0.964],[-0.26,0.948],[-0.327,0.927],[-0.392,0.902],[-0.455,0.872],[-0.516,0.838],[-0.575,0.799],[-0.63,0.757],[-0.683,0.711],[-0.732,0.661],[-0.777,0.608],[-0.819,0.553],[-0.856,0.494],[-0.89,0.433],[-0.919,0.37],[-0.943,0.305],[-0.963,0.238],[-0.979,0.171],[-0.989,0.103],[-0.995,0.034],[-0.996,-0.035],[-0.993,-0.104],[-0.984,-0.173],[-0.971,-0.24],[-0.953,-0.307],[-0.931,-0.372],[-0.905,-0.435],[-0.874,-0.496],[-0.839,-0.555],[-0.8,-0.611],[-0.758,-0.665],[-0.712,-0.715],[-0.663,-0.762],[-0.611,-0.806],[-0.555,-0.846],[-0.498,-0.882],[-0.438,-0.914],[-0.376,-0.942],[-0.313,-0.965],[-0.248,-0.985],[-0.181,-0.999],[-0.114,-1.01],[-0.047,-1.015],[0.021,-1.016],[0.088,-1.013],[0.155,-1.005],[0.222,-0.992],[0.287,-0.975],[0.351,-0.954],[0.414,-0.928],[0.475,-0.898],[0.533,-0.865],[0.59,-0.827],[0.643,-0.785],[0.694,-0.74],[0.741,-0.692],[0.785,-0.64],[0.826,-0.585],[0.863,-0.528],[0.895,-0.469],[0.924,-0.407],[0.948,-0.343],[0.969,-0.278],[0.984,-0.211],[0.995,-0.144],[1.002,-0.076],[1.003,-0.007],[1.0,0.061],[0.993,0.13],[0.98,0.197],[0.963,0.264],[0.942,0.329],[0.915,0.393],[0.885,0.455],[0.85,0.515],[0.811,0.572],[0.769,0.627],[0.722,0.679],[0.672,0.727],[0.619,0.771],[0.563,0.812],[0.504,0.849],[0.442,0.882],[0.378,0.91],[0.313,0.934],[0.246,0.954],[0.177,0.968],[0.108,0.978],[0.038,0.983],[-0.031,0.983],[-0.101,0.978],[-0.171,0.968],[-0.239,0.954],[-0.306,0.934],[-0.372,0.91],[-0.436,0.882],[-0.497,0.849]],"obs":[261.5,272.75,273.5,278.25,444.5,448.0,453.75,454.0,458.25,458.75,460.25,462.25,464.25,465.0,465.25,468.5,474.25,475.25,476.0,477.75,482.75,485.5,488.25,489.5,490.75,491.0,614.25,614.5,618.5,622.0,622.25,624.0,624.25,625.75,626.25,626.5,629.5,631.5,635.25,638.0,639.25,641.25,641.5,641.75,642.5,642.75,643.0,645.5,646.0,646.25,649.25,650.25,650.5,650.75,652.0,653.5,654.5,654.75,655.0,655.5,656.0,656.25,656.75,658.0,660.5,661.75,662.75,664.75,666.75,802.5,808.0,809.0,815.25,822.0,832.5,838.75,839.0,839.5,840.0,840.5,842.25,845.25,845.5,846.5,847.5,847.75,848.25,849.25,849.5,850.0,850.25,850.75,853.25,886.25,928.75,982.75,983.75,989.0,995.25,1001.0,1001.25,1001.5,1003.5,1005.5,1009.75,1010.0,1012.75,1016.75,1034.25,1037.5,1037.75,1039.75,1040.5,1041.75,1043.75,1044.5,1044.75,1045.0,1045.25,1048.75,1049.0,1053.5,1070.75,1071.75,1072.5,1073.0,1074.75,1082.75,1083.0,1090.25,1101.25,1228.25,1232.25,1233.0,1237.75,1238.5,1240.0,1242.75,1244.5,1245.25,1245.5,1245.75,1246.0,1247.25,1249.75,1252.75,1253.0,1254.25,1254.75,1256.0,1258.25,1262.5,1262.75,1269.5,1269.75,1270.75,1272.25,1272.5,1273.0,1273.75,1275.25,1277.75,1278.0,1279.0,1361.5,1364.25,1368.75,1370.25,1370.5,1420.0,1420.25,1432.0,1432.75,1433.0,1433.25,1434.0,1434.75,1435.75,1440.75,1441.75,1444.0,1444.25,1444.5,1444.75,1445.0,1445.25,1446.25,1448.75,1449.25,1450.75,1451.25,1454.0,1454.25,1454.5,1457.25,1457.5,1461.25,1461.5]}}</script>
 
 <footer class="footer"><div class="wrap"><div><p class="footer-brand">Neural Continuity Labs</p><p class="footer-context">Research in neural methods for physical systems.</p><p class="footer-context">Paris-Saclay, France &middot; Inria Startup Studio ecosystem</p></div><div class="footer-partners"><p class="section-label">IN MATURATION WITH</p><div class="partner-logos"><a href="https://www.inria.fr/" aria-label="Inria"><img src="/assets/partners/inria.svg" alt="Inria" width="283" height="83"></a><a href="https://www.universite-paris-saclay.fr/" aria-label="Universit&eacute; Paris-Saclay"><img src="/assets/partners/paris-saclay.svg" alt="Universit&eacute; Paris-Saclay" width="190" height="67"></a></div></div><div class="footer-right"><a class="footer-email" href="mailto:contact@neuralcontinuitylabs.com">contact@neuralcontinuitylabs.com</a><div class="footer-links"><span>&copy; 2026 NCL</span><a href="/legal.html">Legal notice</a><a href="/legal.html#privacy">Privacy</a></div></div></div></footer>
 
 <script>
 (function(){
 "use strict";
-if (/[?&]og\b/.test(location.search)) document.documentElement.className = "og";
+var Q = location.search, DE = document.documentElement;
+if (/[?&]og\b/.test(Q)) DE.className = "og";
 document.getElementById("copyBib").onclick = function(){ var bt = this; navigator.clipboard.writeText(document.getElementById("bib").innerText).then(function(){ bt.textContent = "Copied"; setTimeout(function(){ bt.textContent = "Copy"; }, 1500); }); };
+var dataEl = document.getElementById("kb-data"); if (!dataEl || DE.className === "og") return;
+var D = JSON.parse(dataEl.textContent);
+DE.classList.add("js");
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function qp(k){ var m = new RegExp("[?&]" + k + "=([-0-9.]+)").exec(Q); return m ? +m[1] : null; }
+var C = {mars:"#d9542b", earth:"#3f7fe0", sun:"#e0a52a", sunText:"#a87510", ink:"#1b2230", muted:"#6f7786", line:"#d9dee3"};
+var FONT = '"DM Sans", Arial, sans-serif';
+function fit(cv){
+  var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return null;
+  var w = Math.round(r.width * d), h = Math.round(r.height * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  var c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, r.width, r.height);
+  return {c:c, W:r.width, H:r.height};
+}
+function label(c, t, x, y, fill){ c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "rgba(255,255,255,.9)"; c.strokeText(t, x, y); c.fillStyle = fill; c.fillText(t, x, y); }
+function dot(c, x, y, r, fill){ c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+function onResize(fn){ var t; addEventListener("resize", function(){ clearTimeout(t); t = setTimeout(fn, 60); }); }
+
+/* Figure 1. The viewpoint moves from Earth to the Sun. lam = 1 is Earth at rest, lam = 0 is the Sun at rest. */
+(function(){
+  var cv = document.getElementById("vwCanvas"); if (!cv) return;
+  var vp = document.getElementById("vp"), ttl = document.getElementById("vwTitle"), play = document.getElementById("vwPlay");
+  var M = D.orbits.mars, E = D.orbits.earth, N = M.length, OBS = D.orbits.obs, YEAR = Math.round(365.25 / D.orbits.step) + 1;
+  var lam = 1, raf = 0;
+  function at(A, f){ var i = Math.min(N - 2, Math.floor(f)), u = f - i; return [A[i][0] + (A[i+1][0] - A[i][0]) * u, A[i][1] + (A[i+1][1] - A[i][1]) * u]; }
+  function draw(){
+    var g = fit(cv); if (!g) return; var c = g.c, cx = g.W / 2, cy = g.H / 2, i, x, y;
+    var k = (Math.min(g.W, g.H) / 2 * .95) / (2.67 * lam + 1.67 * (1 - lam));
+    c.lineJoin = "round";
+    if (lam > .004) { c.globalAlpha = Math.min(1, lam * 4); c.strokeStyle = C.sun; c.lineWidth = 1.6; c.beginPath();
+      for (i = 0; i < YEAR; i++) { x = cx - lam * E[i][0] * k; y = cy + lam * E[i][1] * k; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); c.stroke(); c.globalAlpha = 1; }
+    if (lam < .996) { c.globalAlpha = Math.min(1, (1 - lam) * 4); c.strokeStyle = C.earth; c.lineWidth = 2; c.beginPath();
+      for (i = 0; i < YEAR; i++) { x = cx + (1 - lam) * E[i][0] * k; y = cy - (1 - lam) * E[i][1] * k; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); c.stroke(); c.globalAlpha = 1; }
+    c.strokeStyle = C.mars; c.lineWidth = 1.4; c.beginPath();
+    for (i = 0; i < N; i++) { x = cx + (M[i][0] - lam * E[i][0]) * k; y = cy - (M[i][1] - lam * E[i][1]) * k; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+    OBS.forEach(function(f){ var m = at(M, f), e = at(E, f); dot(c, cx + (m[0] - lam * e[0]) * k, cy - (m[1] - lam * e[1]) * k, 1.9, C.ink); });
+    c.font = "600 15px " + FONT; c.textBaseline = "middle";
+    if (lam > .5) { c.globalAlpha = Math.min(1, (lam - .5) * 4); dot(c, cx, cy, 6, C.earth); label(c, "Earth", cx + 10, cy + 1, C.earth);
+      label(c, "Sun", cx + lam * k * .72 + 7, cy - lam * k * .72 - 6, C.sunText); }
+    else { c.globalAlpha = Math.min(1, (.5 - lam) * 4); dot(c, cx, cy, 8, C.sun); label(c, "Sun", cx + 12, cy + 1, C.sunText);
+      label(c, "Earth", cx + (1 - lam) * k * .72 + 7, cy + (1 - lam) * k * .72 + 8, C.earth); }
+    var rm = (lam > .5 ? 2.52 : 1.56) * k * .72; c.globalAlpha = Math.abs(lam - .5) * 2; label(c, "Mars", cx - rm - 38, cy - rm - 4, C.mars); c.globalAlpha = 1;
+  }
+  function set(v, fromInput){ lam = 1 - v / 1000; if (!fromInput) vp.value = v;
+    ttl.textContent = lam > .97 ? "Seen from Earth, Mars traces retrograde loops" : lam < .03 ? "Seen from the Sun, Mars follows an ellipse" : "The viewpoint moves from Earth to the Sun";
+    vp.setAttribute("aria-valuetext", lam > .97 ? "Earth at rest" : lam < .03 ? "Sun at rest" : "between Earth and the Sun"); draw(); }
+  function run(){ cancelAnimationFrame(raf); var t0 = performance.now(), dur = 3600;
+    (function step(now){ var u = Math.min(1, (now - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; set(Math.round(e * 1000)); if (u < 1) raf = requestAnimationFrame(step); })(t0); }
+  vp.addEventListener("input", function(){ cancelAnimationFrame(raf); set(+vp.value, true); });
+  play.addEventListener("click", run);
+  var q = qp("vp"); set(q === null ? 0 : q); onResize(draw);
+  if (q === null && !reduce && "IntersectionObserver" in window) { var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { io.disconnect(); setTimeout(run, 500); } }, {threshold:.6}); io.observe(cv); }
+})();
+
+/* Figure 2. One synthetic world. The integrator and the initial state are those of the benchmark's generator
+   (keplerbench/synthetic.py): acceleration -mu r / |r|^(p+1), start at periapsis, velocity Verlet. */
+(function(){
+  var co = document.getElementById("wOrbit"), ca = document.getElementById("wAngle"); if (!co) return;
+  var pIn = document.getElementById("pExp"), tIn = document.getElementById("tPos"), pOut = document.getElementById("pOut");
+  var W = D.world, n = W.n, P, O, AP, AS, p = 2, ti = 0, rmax = 0;
+  function init(R, e, ph){ var per = R * (1 - e), sp = Math.sqrt(W.mu * (1 + e) / (R * (1 - e))), c = Math.cos(ph), s = Math.sin(ph); return [c * per, s * per, -s * sp, c * sp]; }
+  function orbit(st, p){ var out = new Float64Array(2 * n), x = st[0], y = st[1], vx = st[2], vy = st[3], h = W.T / (n - 1) / W.sub, i, j, f, ax, ay, bx, by;
+    out[0] = x; out[1] = y;
+    for (i = 1; i < n; i++) { for (j = 0; j < W.sub; j++) {
+        f = -W.mu / Math.pow(Math.sqrt(x * x + y * y), p + 1); ax = f * x; ay = f * y;
+        x += vx * h + .5 * ax * h * h; y += vy * h + .5 * ay * h * h;
+        f = -W.mu / Math.pow(Math.sqrt(x * x + y * y), p + 1); bx = f * x; by = f * y;
+        vx += .5 * (ax + bx) * h; vy += .5 * (ay + by) * h; }
+      out[2 * i] = x; out[2 * i + 1] = y; }
+    return out; }
+  function compute(){ P = orbit(init(W.R, W.e, W.ph), p); O = orbit(init(W.Ro, 0, W.pho), p); AP = new Float64Array(n); AS = new Float64Array(n);
+    for (var i = 0; i < n; i++) { AP[i] = Math.atan2(P[2*i+1] - O[2*i+1], P[2*i] - O[2*i]) * 57.29578; AS[i] = Math.atan2(-O[2*i+1], -O[2*i]) * 57.29578; } }
+  function drawOrbit(){
+    var g = fit(co); if (!g) return; var c = g.c, cx = g.W / 2, cy = g.H / 2, k = Math.min(g.W, g.H) / 2 * .96 / rmax, i;
+    c.lineJoin = "round"; c.strokeStyle = C.earth; c.lineWidth = 1.6; c.beginPath();
+    for (i = 0; i < n; i++) { i ? c.lineTo(cx + O[2*i] * k, cy - O[2*i+1] * k) : c.moveTo(cx + O[0] * k, cy - O[1] * k); } c.stroke();
+    c.strokeStyle = C.mars; c.lineWidth = 1.4; c.beginPath();
+    for (i = 0; i < n; i++) { i ? c.lineTo(cx + P[2*i] * k, cy - P[2*i+1] * k) : c.moveTo(cx + P[0] * k, cy - P[1] * k); } c.stroke();
+    var ox = cx + O[2*ti] * k, oy = cy - O[2*ti+1] * k, px = cx + P[2*ti] * k, py = cy - P[2*ti+1] * k;
+    c.lineWidth = 1; c.setLineDash([4, 3]); c.strokeStyle = C.sunText; c.beginPath(); c.moveTo(ox, oy); c.lineTo(cx, cy); c.stroke();
+    c.strokeStyle = C.ink; c.beginPath(); c.moveTo(ox, oy); c.lineTo(px, py); c.stroke(); c.setLineDash([]);
+    dot(c, cx, cy, 7, C.sun); dot(c, ox, oy, 5, C.earth); dot(c, px, py, 5, C.mars);
+    c.font = "600 13px " + FONT; c.textBaseline = "middle";
+    label(c, "star", cx + 10, cy + 12, C.sunText);
+    [["observer", ox, oy, C.earth], ["planet", px, py, C.mars]].forEach(function(b){ var flip = b[1] + 14 + c.measureText(b[0]).width > g.W; c.textAlign = flip ? "right" : "left"; label(c, b[0], b[1] + (flip ? -8 : 8), Math.max(12, b[2] - 9), b[3]); }); c.textAlign = "left";
+  }
+  function drawAngle(){
+    var g = fit(ca); if (!g) return; var c = g.c, L = 44, R = 8, T = 14, B = 30, w = g.W - L - R, h = g.H - T - B, i;
+    var X = function(i){ return L + i / (n - 1) * w; }, Y = function(a){ return T + (180 - a) / 360 * h; }, cut = Math.round(W.train * n);
+    c.fillStyle = "#f4f1ea"; c.fillRect(X(cut), T, L + w - X(cut), h);
+    c.strokeStyle = C.line; c.lineWidth = 1; c.font = "12px " + FONT; c.fillStyle = C.muted; c.textBaseline = "middle"; c.textAlign = "right";
+    [-180, 0, 180].forEach(function(a){ c.beginPath(); c.moveTo(L, Y(a) + .5); c.lineTo(L + w, Y(a) + .5); c.stroke(); c.fillText((a > 0 ? "+" : "") + a + "°", L - 6, Y(a)); });
+    c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText("earlier observations, given", (L + X(cut)) / 2, g.H - 9); c.fillText(w > 330 ? "later, to predict" : "to predict", (X(cut) + L + w) / 2, g.H - 9); c.textAlign = "left";
+    for (i = 0; i < n; i += 2) dot(c, X(i), Y(AS[i]), 1.1, C.sun);
+    for (i = 0; i < n; i++) dot(c, X(i), Y(AP[i]), 1.5, C.mars);
+    c.strokeStyle = C.ink; c.lineWidth = 1; c.beginPath(); c.moveTo(X(ti) + .5, T); c.lineTo(X(ti) + .5, T + h); c.stroke();
+    dot(c, X(ti), Y(AS[ti]), 3.2, C.sun); dot(c, X(ti), Y(AP[ti]), 3.6, C.mars);
+  }
+  function draw(){ drawOrbit(); drawAngle(); }
+  function setP(v){ p = Math.max(+pIn.min, Math.min(+pIn.max, v)); pIn.value = p; pOut.textContent = "p = " + p.toFixed(2) + (Math.abs(p - 2) < .005 ? ", Newton's gravity: the orbit is an ellipse" : ", the orbit is not an ellipse"); compute(); draw(); }
+  function setT(v){ ti = Math.max(0, Math.min(n - 1, Math.round(v))); tIn.value = ti; draw(); }
+  tIn.max = n - 1;
+  (function(){ var a = orbit(init(W.R, W.e, W.ph), +pIn.max), i; for (i = 0; i < n; i++) rmax = Math.max(rmax, Math.sqrt(a[2*i] * a[2*i] + a[2*i+1] * a[2*i+1])); })();
+  pIn.addEventListener("input", function(){ setP(+pIn.value); }); tIn.addEventListener("input", function(){ setT(+tIn.value); });
+  var qt = qp("t"); ti = qt === null ? Math.round(.34 * n) : Math.round(qt * (n - 1)); tIn.value = ti;
+  var qv = qp("p"); setP(qv === null ? 2 : qv); onResize(draw);
+  if (/[?&]selftest\b/.test(Q)) { var out = []; [2, 1.7, 2.3].forEach(function(v){ var a = orbit(init(W.R, W.e, W.ph), v); out.push([v, a[2 * 100], a[2 * 100 + 1], a[2 * (n - 1)], a[2 * (n - 1) + 1]].map(function(z){ return z.toFixed(6); }).join(" ")); }); document.title = "SELFTEST " + out.join(" | "); }
+})();
+
+/* Figure 3. Prediction error of every method on every test world. */
+(function(){
+  var host = document.getElementById("strip"); if (!host) return;
+  var read = document.getElementById("stripRead"), tabs = document.getElementById("stripTabs");
+  var NS = "http://www.w3.org/2000/svg", ROWS = D.rows, TAU = D.tau, FAM = [["inv", "Inverse-square worlds"], ["cf", "Counterfactual worlds"]];
+  var KC = {law:"#1f9e6e", llm:"#d23c3c", nn:"#3f7fe0", fit:"#9aa1ab", ctl:"#9aa1ab"};
+  var LO = Math.log10(3e-3), HI = Math.log10(2e4), sel = -1, pinned = false, one = 0, lastW = 0, DEF = read.textContent;
+  function el(t, a, p, txt){ var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; if (p) p.appendChild(e); return e; }
+  function num(v){ return v >= 100 ? Math.round(v).toLocaleString("en-US") : v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toPrecision(1); }
+  function found(r, f){ return r[f].filter(function(v){ return v < TAU; }).length; }
+  function say(i, extra){ if (i < 0) { read.textContent = DEF; return; } var r = ROWS[i];
+    read.innerHTML = "<b>" + r.label + "</b> discovers the law in " + found(r, "inv") + " of " + r.n_inv + " inverse-square worlds and " + found(r, "cf") + " of " + r.n_cf + " counterfactual worlds. Its error on Tycho's Mars is " + r.tycho + " arcmin." + (extra || ""); }
+  function select(i, extra){ sel = i; host.querySelectorAll(".row").forEach(function(g){ g.classList.toggle("on", +g.dataset.i === i); }); host.classList.toggle("dim", i >= 0); say(i, extra); }
+  function build(){
+    var w = Math.round(host.clientWidth); if (!w) return; lastW = w;
+    var wide = w >= 700, fams = wide ? FAM : [FAM[one]], LBL = wide ? 172 : 0, FR = wide ? 52 : 0, GAP = 26, RH = wide ? 23 : 40, TOP = wide ? 58 : 34, BOT = 44;
+    var pw = (w - LBL - fams.length * FR - (fams.length - 1) * GAP) / fams.length, h = TOP + ROWS.length * RH + BOT, rad = wide ? 4 : 3.6;
+    tabs.hidden = wide; host.innerHTML = "";
+    var svg = el("svg", {viewBox:"0 0 " + w + " " + h, width:w, height:h, role:"img", "aria-label":"Prediction error of every method on each test world, for inverse-square worlds and counterfactual worlds"}, host);
+    var x0 = function(k){ return LBL + k * (pw + FR + GAP); }, X = function(k, v){ return x0(k) + (Math.log10(Math.max(v, 3.5e-3)) - LO) / (HI - LO) * pw; };
+    var llm = ROWS.map(function(r, i){ return r.kind === "llm" ? i : -1; }).filter(function(i){ return i >= 0; });
+    fams.forEach(function(f, k){
+      el("rect", {x:x0(k), y:TOP - 6, width:X(k, TAU) - x0(k), height:ROWS.length * RH + 6, fill:"rgba(31,158,110,.07)"}, svg);
+      el("rect", {x:x0(k), y:TOP + llm[0] * RH, width:pw, height:llm.length * RH, fill:"#f1e9dd"}, svg);
+      el("line", {x1:X(k, TAU), x2:X(k, TAU), y1:TOP - 22, y2:TOP + ROWS.length * RH, stroke:"#1f9e6e", "stroke-width":1.3, "stroke-dasharray":"5 4"}, svg);
+      if (wide) el("text", {x:x0(k), y:16, "class":"st"}, svg, f[1]);
+      el("text", {x:X(k, TAU) - 8, y:TOP - 12, "class":"sf", "text-anchor":"end"}, svg, pw > 250 ? "law discovered" : "discovered");
+      el("text", {x:X(k, TAU) + 8, y:TOP - 12, "class":"sn"}, svg, "not discovered");
+      [[.01, "0.01"], [1, "1"], [100, "100"], [1e4, "10k"]].forEach(function(t){ el("text", {x:X(k, t[0]), y:TOP + ROWS.length * RH + 16, "class":"sa", "text-anchor":"middle"}, svg, t[1]); });
+      el("text", {x:x0(k) + pw / 2, y:h - 6, "class":"sa", "text-anchor":"middle"}, svg, "prediction error (arcmin)");
+    });
+    ROWS.forEach(function(r, i){
+      var y = TOP + i * RH + (wide ? RH / 2 : 28), amp = wide ? RH * .56 : 13, g = el("g", {"class":"row", "data-i":i, tabindex:0, role:"button", "aria-label":r.label}, svg);
+      el("rect", {x:0, y:TOP + i * RH, width:w, height:RH, fill:"transparent"}, g);
+      if (wide) el("text", {x:LBL - 10, y:y + 4.5, "class":"sl", "text-anchor":"end"}, g, r.label);
+      else el("text", {x:4, y:TOP + i * RH + 15, "class":"sl"}, g, r.label);
+      fams.forEach(function(f, k){
+        r[f[0]].forEach(function(v, j){ var s = Math.sin((i + 1) * 78.233 + (j + 1) * 12.9898 + k * 3.7) * 43758.5453, jt = (s - Math.floor(s) - .5) * amp;
+          var c = el("circle", {cx:X(k, v).toFixed(1), cy:(y + jt).toFixed(1), r:rad, fill:KC[r.kind], stroke:"#fff", "stroke-width":.9}, g); c.__v = v; c.__f = f[1]; });
+        if (wide) el("text", {x:x0(k) + pw + 8, y:y + 4.5, "class":"sc"}, g, found(r, f[0]) + "/" + r["n_" + f[0]]);
+        else el("text", {x:w - 4, y:TOP + i * RH + 15, "class":"sc", "text-anchor":"end"}, g, found(r, f[0]) + "/" + r["n_" + f[0]]);
+      });
+      function over(ev){ var t = ev.target, extra = t.__v != null ? " This dot is one of the " + t.__f.toLowerCase() + ", with an error of " + num(t.__v) + " arcmin." : ""; select(i, extra); }
+      g.addEventListener("pointerover", function(ev){ if (ev.pointerType === "mouse" && !pinned) over(ev); });
+      g.addEventListener("click", function(ev){ if (pinned && sel === i && ev.target.__v == null) { pinned = false; select(-1); } else { pinned = true; over(ev); } });
+      g.addEventListener("focus", function(){ if (!pinned) select(i); });
+      g.addEventListener("keydown", function(ev){ if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pinned = !(pinned && sel === i); select(pinned ? i : -1); } });
+    });
+    svg.addEventListener("pointerleave", function(){ if (!pinned) select(-1); });
+    if (sel >= 0) select(sel);
+  }
+  tabs.querySelectorAll("button").forEach(function(b, k){ b.addEventListener("click", function(){ one = k; tabs.querySelectorAll("button").forEach(function(o, j){ o.setAttribute("aria-pressed", j === k); }); build(); }); });
+  var qs = qp("sel"), qf = qp("fam"); if (qf) { one = 1; tabs.querySelectorAll("button").forEach(function(o, j){ o.setAttribute("aria-pressed", j === 1); }); }
+  build(); if (qs !== null) { pinned = true; select(qs); }
+  onResize(function(){ if (Math.round(host.clientWidth) !== lastW) build(); });
+})();
 })();
 </script>
 </body>
